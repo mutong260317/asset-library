@@ -2,7 +2,7 @@
 window.DRAWDOWN = {
   "meta": {
     "schemaVersion": 2,
-    "asOf": "2026-11-21T05:12:22.953434+00:00",
+    "asOf": "2026-11-29T12:48:30.480125+00:00",
     "generatedBy": "scripts/fetch_drawdown.py",
     "refreshCadence": "按需运行；实际定时任务需独立核验",
     "sources": {
@@ -10,7 +10,7 @@ window.DRAWDOWN = {
       "A": "优先长桥；备用腾讯 / AkShare 新浪；不补实时价"
     },
     "note": "窗口最多2000交易日；不足时明确标注。历史最高价未核验则为null。仅描述回撤深度，不自动判定投资机会。",
-    "generationId": "25298b2627e578d119b23f6d"
+    "generationId": "01bcb1a13efa613987176b0a"
   },
   "indices": [
     {
@@ -19,16 +19,16 @@ window.DRAWDOWN = {
       "market": "US",
       "ccy": "USD",
       "source": "Longbridge",
-      "asOf": "2026-11-20",
-      "price": 608.45,
+      "asOf": "2026-11-27",
+      "price": 650.99,
       "peak": {
         "value": 762.86,
         "date": "2026-10-06",
         "kind": "rolling_2000_sessions",
         "windowLimit": 2000,
         "sampleSessions": 2000,
-        "windowStart": "2018-12-07",
-        "windowEnd": "2026-11-20",
+        "windowStart": "2018-12-13",
+        "windowEnd": "2026-11-27",
         "fullWindow": true,
         "field": "intradayHigh"
       },
@@ -39,50 +39,50 @@ window.DRAWDOWN = {
       "priceBasis": "qfq",
       "quality": {
         "status": "checked",
-        "expectedSession": "2026-11-20",
+        "expectedSession": "2026-11-27",
         "calendar": "XNYS",
         "settlementDelayMinutes": 20,
-        "observedAt": "2026-11-21T05:12:22.953434+00:00",
+        "observedAt": "2026-11-29T12:48:30.480125+00:00",
         "rows": 2000,
-        "start": "2018-12-07",
-        "end": "2026-11-20",
+        "start": "2018-12-13",
+        "end": "2026-11-27",
         "approvedJumps": [],
         "reviewedSplits": []
       },
-      "drawdown": -0.2024,
+      "drawdown": -0.1466,
       "ma200": {
-        "value": 683.06,
-        "dist": -0.1092
+        "value": 683.69,
+        "dist": -0.0478
       },
       "levels": [
         {
           "d": -0.1,
           "price": 686.57,
-          "dist": 0.1284,
+          "dist": 0.0547,
           "hit": true
         },
         {
           "d": -0.2,
           "price": 610.29,
-          "dist": 0.003,
-          "hit": true
+          "dist": -0.0625,
+          "hit": false
         },
         {
           "d": -0.3,
           "price": 534.0,
-          "dist": -0.1224,
+          "dist": -0.1797,
           "hit": false
         },
         {
           "d": -0.4,
           "price": 457.72,
-          "dist": -0.2477,
+          "dist": -0.2969,
           "hit": false
         },
         {
           "d": -0.5,
           "price": 381.43,
-          "dist": -0.3731,
+          "dist": -0.4141,
           "hit": false
         }
       ],
@@ -95,17 +95,17 @@ window.DRAWDOWN = {
           "first": "2026-05-08",
           "last": "2026-10-29",
           "type": "resistance",
-          "dist": 0.1768
+          "dist": 0.0999
         },
         {
           "low": 599.75,
           "high": 626.65,
-          "mid": 614.05,
-          "days": 74,
-          "first": "2025-11-24",
+          "mid": 614.18,
+          "days": 70,
+          "first": "2025-12-01",
           "last": "2026-11-20",
-          "type": "current",
-          "dist": 0.0092
+          "type": "support",
+          "dist": -0.0565
         },
         {
           "low": 739.77,
@@ -115,10 +115,10 @@ window.DRAWDOWN = {
           "first": "2026-06-01",
           "last": "2026-10-13",
           "type": "resistance",
-          "dist": 0.2212
+          "dist": 0.1414
         }
       ],
-      "zone": "回撤20–30%",
+      "zone": "回撤10–20%",
       "zoneDesc": "仅描述窗口高点回撤深度，不构成加仓或投资机会判断"
     },
     {
@@ -126,17 +126,17 @@ window.DRAWDOWN = {
       "name": "标普500",
       "market": "US",
       "ccy": "USD",
-      "source": "Yahoo Finance",
-      "asOf": "2026-11-20",
-      "price": 689.81,
+      "source": "AkShare(新浪)",
+      "asOf": "2026-11-27",
+      "price": 728.68,
       "peak": {
         "value": 781.62,
         "date": "2026-10-06",
         "kind": "rolling_2000_sessions",
         "windowLimit": 2000,
         "sampleSessions": 2000,
-        "windowStart": "2018-12-07",
-        "windowEnd": "2026-11-20",
+        "windowStart": "2018-12-13",
+        "windowEnd": "2026-11-27",
         "fullWindow": true,
         "field": "intradayHigh"
       },
@@ -147,50 +147,53 @@ window.DRAWDOWN = {
       "priceBasis": "unadjusted",
       "quality": {
         "status": "checked",
-        "expectedSession": "2026-11-20",
+        "expectedSession": "2026-11-27",
         "calendar": "XNYS",
         "settlementDelayMinutes": 20,
-        "observedAt": "2026-11-21T05:12:22.953434+00:00",
+        "observedAt": "2026-11-29T12:48:30.480125+00:00",
         "rows": 2000,
-        "start": "2018-12-07",
-        "end": "2026-11-20",
+        "start": "2018-12-13",
+        "end": "2026-11-27",
         "approvedJumps": [],
-        "reviewedSplits": []
+        "reviewedSplits": [],
+        "sourceChangeAccepted": true,
+        "previousSource": "Yahoo Finance",
+        "baselineRevision": 0.0
       },
-      "drawdown": -0.1175,
+      "drawdown": -0.0677,
       "ma200": {
-        "value": 732.76,
-        "dist": -0.0586
+        "value": 733.34,
+        "dist": -0.0064
       },
       "levels": [
         {
           "d": -0.1,
           "price": 703.46,
-          "dist": 0.0198,
-          "hit": true
+          "dist": -0.0346,
+          "hit": false
         },
         {
           "d": -0.2,
           "price": 625.3,
-          "dist": -0.0935,
+          "dist": -0.1419,
           "hit": false
         },
         {
           "d": -0.3,
           "price": 547.13,
-          "dist": -0.2068,
+          "dist": -0.2491,
           "hit": false
         },
         {
           "d": -0.4,
           "price": 468.97,
-          "dist": -0.3201,
+          "dist": -0.3564,
           "hit": false
         },
         {
           "d": -0.5,
           "price": 390.81,
-          "dist": -0.4335,
+          "dist": -0.4637,
           "hit": false
         }
       ],
@@ -203,20 +206,20 @@ window.DRAWDOWN = {
           "first": "2026-05-06",
           "last": "2026-11-17",
           "type": "resistance",
-          "dist": 0.0939
+          "dist": 0.0355
         },
         {
           "low": 676.33,
           "high": 695.49,
-          "mid": 686.45,
-          "days": 74,
-          "first": "2025-11-26",
+          "mid": 686.58,
+          "days": 72,
+          "first": "2025-12-01",
           "last": "2026-11-20",
-          "type": "current",
-          "dist": -0.0049
+          "type": "support",
+          "dist": -0.0578
         }
       ],
-      "zone": "回撤10–20%",
+      "zone": "回撤不足10%",
       "zoneDesc": "仅描述窗口高点回撤深度，不构成加仓或投资机会判断"
     },
     {
@@ -224,17 +227,17 @@ window.DRAWDOWN = {
       "name": "道琼斯工业",
       "market": "US",
       "ccy": "USD",
-      "source": "Yahoo Finance",
-      "asOf": "2026-11-20",
-      "price": 481.08,
+      "source": "AkShare(新浪)",
+      "asOf": "2026-11-27",
+      "price": 507.75,
       "peak": {
         "value": 546.75,
         "date": "2026-08-05",
         "kind": "rolling_2000_sessions",
         "windowLimit": 2000,
         "sampleSessions": 2000,
-        "windowStart": "2018-12-07",
-        "windowEnd": "2026-11-20",
+        "windowStart": "2018-12-13",
+        "windowEnd": "2026-11-27",
         "fullWindow": true,
         "field": "intradayHigh"
       },
@@ -245,50 +248,53 @@ window.DRAWDOWN = {
       "priceBasis": "unadjusted",
       "quality": {
         "status": "checked",
-        "expectedSession": "2026-11-20",
+        "expectedSession": "2026-11-27",
         "calendar": "XNYS",
         "settlementDelayMinutes": 20,
-        "observedAt": "2026-11-21T05:12:22.953434+00:00",
+        "observedAt": "2026-11-29T12:48:30.480125+00:00",
         "rows": 2000,
-        "start": "2018-12-07",
-        "end": "2026-11-20",
+        "start": "2018-12-13",
+        "end": "2026-11-27",
         "approvedJumps": [],
-        "reviewedSplits": []
+        "reviewedSplits": [],
+        "sourceChangeAccepted": true,
+        "previousSource": "Yahoo Finance",
+        "baselineRevision": 0.0
       },
-      "drawdown": -0.1201,
+      "drawdown": -0.0713,
       "ma200": {
         "value": 507.63,
-        "dist": -0.0523
+        "dist": 0.0002
       },
       "levels": [
         {
           "d": -0.1,
           "price": 492.07,
-          "dist": 0.0228,
-          "hit": true
+          "dist": -0.0309,
+          "hit": false
         },
         {
           "d": -0.2,
           "price": 437.4,
-          "dist": -0.0908,
+          "dist": -0.1386,
           "hit": false
         },
         {
           "d": -0.3,
           "price": 382.72,
-          "dist": -0.2045,
+          "dist": -0.2462,
           "hit": false
         },
         {
           "d": -0.4,
           "price": 328.05,
-          "dist": -0.3181,
+          "dist": -0.3539,
           "hit": false
         },
         {
           "d": -0.5,
           "price": 273.38,
-          "dist": -0.4317,
+          "dist": -0.4616,
           "hit": false
         }
       ],
@@ -301,17 +307,17 @@ window.DRAWDOWN = {
           "first": "2026-06-04",
           "last": "2026-11-16",
           "type": "resistance",
-          "dist": 0.0834
+          "dist": 0.0265
         },
         {
           "low": 484.59,
           "high": 497.01,
-          "mid": 491.63,
-          "days": 65,
+          "mid": 491.69,
+          "days": 66,
           "first": "2025-12-11",
-          "last": "2026-11-19",
-          "type": "resistance",
-          "dist": 0.0219
+          "last": "2026-11-23",
+          "type": "support",
+          "dist": -0.0316
         },
         {
           "low": 479.07,
@@ -321,10 +327,10 @@ window.DRAWDOWN = {
           "first": "2025-12-03",
           "last": "2026-04-10",
           "type": "support",
-          "dist": -0.0028
+          "dist": -0.0552
         }
       ],
-      "zone": "回撤10–20%",
+      "zone": "回撤不足10%",
       "zoneDesc": "仅描述窗口高点回撤深度，不构成加仓或投资机会判断"
     },
     {
@@ -332,17 +338,17 @@ window.DRAWDOWN = {
       "name": "罗素2000",
       "market": "US",
       "ccy": "USD",
-      "source": "Yahoo Finance",
-      "asOf": "2026-11-20",
-      "price": 256.61,
+      "source": "AkShare(新浪)",
+      "asOf": "2026-11-27",
+      "price": 273.62,
       "peak": {
         "value": 305.18,
         "date": "2026-08-14",
         "kind": "rolling_2000_sessions",
         "windowLimit": 2000,
         "sampleSessions": 2000,
-        "windowStart": "2018-12-07",
-        "windowEnd": "2026-11-20",
+        "windowStart": "2018-12-13",
+        "windowEnd": "2026-11-27",
         "fullWindow": true,
         "field": "intradayHigh"
       },
@@ -353,50 +359,53 @@ window.DRAWDOWN = {
       "priceBasis": "unadjusted",
       "quality": {
         "status": "checked",
-        "expectedSession": "2026-11-20",
+        "expectedSession": "2026-11-27",
         "calendar": "XNYS",
         "settlementDelayMinutes": 20,
-        "observedAt": "2026-11-21T05:12:22.953434+00:00",
+        "observedAt": "2026-11-29T12:48:30.480125+00:00",
         "rows": 2000,
-        "start": "2018-12-07",
-        "end": "2026-11-20",
+        "start": "2018-12-13",
+        "end": "2026-11-27",
         "approvedJumps": [],
-        "reviewedSplits": []
+        "reviewedSplits": [],
+        "sourceChangeAccepted": true,
+        "previousSource": "Yahoo Finance",
+        "baselineRevision": 0.0
       },
-      "drawdown": -0.1592,
+      "drawdown": -0.1034,
       "ma200": {
-        "value": 279.57,
-        "dist": -0.0821
+        "value": 279.63,
+        "dist": -0.0215
       },
       "levels": [
         {
           "d": -0.1,
           "price": 274.66,
-          "dist": 0.0703,
+          "dist": 0.0038,
           "hit": true
         },
         {
           "d": -0.2,
           "price": 244.14,
-          "dist": -0.0486,
+          "dist": -0.1077,
           "hit": false
         },
         {
           "d": -0.3,
           "price": 213.63,
-          "dist": -0.1675,
+          "dist": -0.2192,
           "hit": false
         },
         {
           "d": -0.4,
           "price": 183.11,
-          "dist": -0.2864,
+          "dist": -0.3308,
           "hit": false
         },
         {
           "d": -0.5,
           "price": 152.59,
-          "dist": -0.4054,
+          "dist": -0.4423,
           "hit": false
         }
       ],
@@ -409,7 +418,7 @@ window.DRAWDOWN = {
           "first": "2026-04-20",
           "last": "2026-11-13",
           "type": "resistance",
-          "dist": 0.0939
+          "dist": 0.0259
         },
         {
           "low": 289.88,
@@ -419,27 +428,27 @@ window.DRAWDOWN = {
           "first": "2026-05-26",
           "last": "2026-09-09",
           "type": "resistance",
-          "dist": 0.1415
+          "dist": 0.0705
         },
         {
-          "low": 246.16,
-          "high": 250.05,
-          "mid": 248.31,
-          "days": 20,
-          "first": "2025-11-26",
-          "last": "2026-04-01",
+          "low": 248.78,
+          "high": 253.85,
+          "mid": 251.38,
+          "days": 28,
+          "first": "2025-12-03",
+          "last": "2026-04-07",
           "type": "support",
-          "dist": -0.0323
+          "dist": -0.0813
         },
         {
           "low": 263.19,
           "high": 265.76,
-          "mid": 264.38,
-          "days": 18,
+          "mid": 264.45,
+          "days": 19,
           "first": "2026-01-14",
-          "last": "2026-11-19",
-          "type": "resistance",
-          "dist": 0.0303
+          "last": "2026-11-23",
+          "type": "support",
+          "dist": -0.0335
         }
       ],
       "zone": "回撤10–20%",
@@ -451,16 +460,16 @@ window.DRAWDOWN = {
       "market": "A",
       "ccy": "CNY",
       "source": "Longbridge",
-      "asOf": "2026-11-20",
-      "price": 3533.79,
+      "asOf": "2026-11-27",
+      "price": 3606.49,
       "peak": {
         "value": 4258.86,
         "date": "2026-05-14",
         "kind": "rolling_2000_sessions",
         "windowLimit": 2000,
         "sampleSessions": 2000,
-        "windowStart": "2018-08-21",
-        "windowEnd": "2026-11-20",
+        "windowStart": "2018-08-28",
+        "windowEnd": "2026-11-27",
         "fullWindow": true,
         "field": "intradayHigh"
       },
@@ -471,73 +480,73 @@ window.DRAWDOWN = {
       "priceBasis": "index",
       "quality": {
         "status": "checked",
-        "expectedSession": "2026-11-20",
+        "expectedSession": "2026-11-27",
         "calendar": "XSHG",
         "settlementDelayMinutes": 20,
-        "observedAt": "2026-11-21T05:12:22.953434+00:00",
+        "observedAt": "2026-11-29T12:48:30.480125+00:00",
         "rows": 2000,
-        "start": "2018-08-21",
-        "end": "2026-11-20",
+        "start": "2018-08-28",
+        "end": "2026-11-27",
         "approvedJumps": [],
         "reviewedSplits": []
       },
-      "drawdown": -0.1702,
+      "drawdown": -0.1532,
       "ma200": {
-        "value": 3959.28,
-        "dist": -0.1075
+        "value": 3944.1,
+        "dist": -0.0856
       },
       "levels": [
         {
           "d": -0.1,
           "price": 3832.97,
-          "dist": 0.0847,
+          "dist": 0.0628,
           "hit": true
         },
         {
           "d": -0.2,
           "price": 3407.09,
-          "dist": -0.0359,
+          "dist": -0.0553,
           "hit": false
         },
         {
           "d": -0.3,
           "price": 2981.2,
-          "dist": -0.1564,
+          "dist": -0.1734,
           "hit": false
         },
         {
           "d": -0.4,
           "price": 2555.32,
-          "dist": -0.2769,
+          "dist": -0.2915,
           "hit": false
         },
         {
           "d": -0.5,
           "price": 2129.43,
-          "dist": -0.3974,
+          "dist": -0.4096,
           "hit": false
         }
       ],
       "platforms": [
         {
           "low": 3864.18,
-          "high": 4000.14,
-          "mid": 3925.85,
-          "days": 97,
-          "first": "2025-11-12",
+          "high": 3996.16,
+          "mid": 3923.88,
+          "days": 94,
+          "first": "2025-11-18",
           "last": "2026-09-24",
           "type": "resistance",
-          "dist": 0.1109
+          "dist": 0.088
         },
         {
-          "low": 4073.9,
-          "high": 4139.9,
-          "mid": 4106.33,
-          "days": 61,
+          "low": 4075.1,
+          "high": 4165.29,
+          "mid": 4114.47,
+          "days": 71,
           "first": "2026-01-06",
           "last": "2026-07-01",
           "type": "resistance",
-          "dist": 0.162
+          "dist": 0.1409
         }
       ],
       "zone": "回撤10–20%",
@@ -549,16 +558,16 @@ window.DRAWDOWN = {
       "market": "A",
       "ccy": "CNY",
       "source": "Longbridge",
-      "asOf": "2026-11-20",
-      "price": 3954.57,
+      "asOf": "2026-11-27",
+      "price": 4063.06,
       "peak": {
         "value": 5930.91,
         "date": "2021-02-18",
         "kind": "rolling_2000_sessions",
         "windowLimit": 2000,
         "sampleSessions": 2000,
-        "windowStart": "2018-08-21",
-        "windowEnd": "2026-11-20",
+        "windowStart": "2018-08-28",
+        "windowEnd": "2026-11-27",
         "fullWindow": true,
         "field": "intradayHigh"
       },
@@ -569,63 +578,63 @@ window.DRAWDOWN = {
       "priceBasis": "index",
       "quality": {
         "status": "checked",
-        "expectedSession": "2026-11-20",
+        "expectedSession": "2026-11-27",
         "calendar": "XSHG",
         "settlementDelayMinutes": 20,
-        "observedAt": "2026-11-21T05:12:22.953434+00:00",
+        "observedAt": "2026-11-29T12:48:30.480125+00:00",
         "rows": 2000,
-        "start": "2018-08-21",
-        "end": "2026-11-20",
+        "start": "2018-08-28",
+        "end": "2026-11-27",
         "approvedJumps": [],
         "reviewedSplits": []
       },
-      "drawdown": -0.3332,
+      "drawdown": -0.3149,
       "ma200": {
-        "value": 4600.72,
-        "dist": -0.1404
+        "value": 4581.86,
+        "dist": -0.1132
       },
       "levels": [
         {
           "d": -0.1,
           "price": 5337.82,
-          "dist": 0.3498,
+          "dist": 0.3137,
           "hit": true
         },
         {
           "d": -0.2,
           "price": 4744.73,
-          "dist": 0.1998,
+          "dist": 0.1678,
           "hit": true
         },
         {
           "d": -0.3,
           "price": 4151.64,
-          "dist": 0.0498,
+          "dist": 0.0218,
           "hit": true
         },
         {
           "d": -0.4,
           "price": 3558.55,
-          "dist": -0.1001,
+          "dist": -0.1242,
           "hit": false
         },
         {
           "d": -0.5,
           "price": 2965.45,
-          "dist": -0.2501,
+          "dist": -0.2701,
           "hit": false
         }
       ],
       "platforms": [
         {
-          "low": 4507.39,
-          "high": 4792.26,
-          "mid": 4652.59,
-          "days": 154,
-          "first": "2025-11-11",
-          "last": "2026-09-23",
+          "low": 4526.07,
+          "high": 4801.81,
+          "mid": 4660.57,
+          "days": 147,
+          "first": "2025-11-18",
+          "last": "2026-09-22",
           "type": "resistance",
-          "dist": 0.1765
+          "dist": 0.1471
         }
       ],
       "zone": "回撤30–40%",
@@ -637,16 +646,16 @@ window.DRAWDOWN = {
       "market": "A",
       "ccy": "CNY",
       "source": "Longbridge",
-      "asOf": "2026-11-20",
-      "price": 4693.28,
+      "asOf": "2026-11-27",
+      "price": 4853.29,
       "peak": {
         "value": 6375.34,
         "date": "2026-06-22",
         "kind": "rolling_2000_sessions",
         "windowLimit": 2000,
-        "sampleSessions": 523,
+        "sampleSessions": 528,
         "windowStart": "2024-09-23",
-        "windowEnd": "2026-11-20",
+        "windowEnd": "2026-11-27",
         "fullWindow": false,
         "field": "intradayHigh"
       },
@@ -657,83 +666,83 @@ window.DRAWDOWN = {
       "priceBasis": "index",
       "quality": {
         "status": "checked",
-        "expectedSession": "2026-11-20",
+        "expectedSession": "2026-11-27",
         "calendar": "XSHG",
         "settlementDelayMinutes": 20,
-        "observedAt": "2026-11-21T05:12:22.953434+00:00",
-        "rows": 523,
+        "observedAt": "2026-11-29T12:48:30.480125+00:00",
+        "rows": 528,
         "start": "2024-09-23",
-        "end": "2026-11-20",
+        "end": "2026-11-27",
         "approvedJumps": [],
         "reviewedSplits": []
       },
-      "drawdown": -0.2638,
+      "drawdown": -0.2387,
       "ma200": {
-        "value": 5715.02,
-        "dist": -0.1788
+        "value": 5684.38,
+        "dist": -0.1462
       },
       "levels": [
         {
           "d": -0.1,
           "price": 5737.81,
-          "dist": 0.2226,
+          "dist": 0.1823,
           "hit": true
         },
         {
           "d": -0.2,
           "price": 5100.27,
-          "dist": 0.0867,
+          "dist": 0.0509,
           "hit": true
         },
         {
           "d": -0.3,
           "price": 4462.74,
-          "dist": -0.0491,
+          "dist": -0.0805,
           "hit": false
         },
         {
           "d": -0.4,
           "price": 3825.2,
-          "dist": -0.185,
+          "dist": -0.2118,
           "hit": false
         },
         {
           "d": -0.5,
           "price": 3187.67,
-          "dist": -0.3208,
+          "dist": -0.3432,
           "hit": false
         }
       ],
       "platforms": [
         {
           "low": 5783.05,
-          "high": 6030.69,
-          "mid": 5896.87,
-          "days": 86,
+          "high": 5984.75,
+          "mid": 5884.63,
+          "days": 78,
           "first": "2026-01-06",
           "last": "2026-08-18",
           "type": "resistance",
-          "dist": 0.2564
+          "dist": 0.2125
         },
         {
-          "low": 5466.9,
-          "high": 5667.82,
-          "mid": 5571.61,
-          "days": 66,
-          "first": "2025-11-11",
+          "low": 5461.75,
+          "high": 5669.92,
+          "mid": 5570.43,
+          "days": 63,
+          "first": "2025-11-18",
           "last": "2026-09-24",
           "type": "resistance",
-          "dist": 0.1871
+          "dist": 0.1478
         },
         {
-          "low": 6105.87,
-          "high": 6135.86,
-          "mid": 6118.32,
-          "days": 10,
-          "first": "2026-05-06",
+          "low": 6097.12,
+          "high": 6121.09,
+          "mid": 6110.3,
+          "days": 11,
+          "first": "2026-05-15",
           "last": "2026-07-09",
           "type": "resistance",
-          "dist": 0.3036
+          "dist": 0.259
         }
       ],
       "zone": "回撤20–30%",
@@ -745,16 +754,16 @@ window.DRAWDOWN = {
       "market": "A",
       "ccy": "CNY",
       "source": "Longbridge",
-      "asOf": "2026-11-20",
-      "price": 2212.13,
+      "asOf": "2026-11-27",
+      "price": 2443.96,
       "peak": {
         "value": 4380.41,
         "date": "2026-06-25",
         "kind": "rolling_2000_sessions",
         "windowLimit": 2000,
         "sampleSessions": 2000,
-        "windowStart": "2018-08-21",
-        "windowEnd": "2026-11-20",
+        "windowStart": "2018-08-28",
+        "windowEnd": "2026-11-27",
         "fullWindow": true,
         "field": "intradayHigh"
       },
@@ -765,76 +774,86 @@ window.DRAWDOWN = {
       "priceBasis": "index",
       "quality": {
         "status": "checked",
-        "expectedSession": "2026-11-20",
+        "expectedSession": "2026-11-27",
         "calendar": "XSHG",
         "settlementDelayMinutes": 20,
-        "observedAt": "2026-11-21T05:12:22.953434+00:00",
+        "observedAt": "2026-11-29T12:48:30.480125+00:00",
         "rows": 2000,
-        "start": "2018-08-21",
-        "end": "2026-11-20",
+        "start": "2018-08-28",
+        "end": "2026-11-27",
         "approvedJumps": [
           "2024-09-30",
           "2024-10-08"
         ],
         "reviewedSplits": []
       },
-      "drawdown": -0.495,
+      "drawdown": -0.4421,
       "ma200": {
-        "value": 3418.24,
-        "dist": -0.3528
+        "value": 3391.8,
+        "dist": -0.2795
       },
       "levels": [
         {
           "d": -0.1,
           "price": 3942.37,
-          "dist": 0.7822,
+          "dist": 0.6131,
           "hit": true
         },
         {
           "d": -0.2,
           "price": 3504.33,
-          "dist": 0.5841,
+          "dist": 0.4339,
           "hit": true
         },
         {
           "d": -0.3,
           "price": 3066.29,
-          "dist": 0.3861,
+          "dist": 0.2546,
           "hit": true
         },
         {
           "d": -0.4,
           "price": 2628.25,
-          "dist": 0.1881,
+          "dist": 0.0754,
           "hit": true
         },
         {
           "d": -0.5,
           "price": 2190.2,
-          "dist": -0.0099,
+          "dist": -0.1038,
           "hit": false
         }
       ],
       "platforms": [
         {
-          "low": 3036.66,
-          "high": 3414.88,
-          "mid": 3255.96,
-          "days": 125,
-          "first": "2025-11-11",
-          "last": "2026-10-09",
+          "low": 3190.27,
+          "high": 3399.93,
+          "mid": 3302.52,
+          "days": 93,
+          "first": "2025-12-08",
+          "last": "2026-09-24",
           "type": "resistance",
-          "dist": 0.4719
+          "dist": 0.3513
         },
         {
-          "low": 3811.25,
-          "high": 3938.5,
-          "mid": 3876.39,
-          "days": 17,
-          "first": "2026-05-07",
-          "last": "2026-07-14",
+          "low": 3677.15,
+          "high": 3705.56,
+          "mid": 3686.64,
+          "days": 8,
+          "first": "2026-04-17",
+          "last": "2026-08-18",
           "type": "resistance",
-          "dist": 0.7523
+          "dist": 0.5085
+        },
+        {
+          "low": 3804.7,
+          "high": 3845.35,
+          "mid": 3826.13,
+          "days": 8,
+          "first": "2026-05-07",
+          "last": "2026-07-15",
+          "type": "resistance",
+          "dist": 0.5655
         }
       ],
       "zone": "回撤40–50%",
@@ -846,16 +865,16 @@ window.DRAWDOWN = {
       "market": "A",
       "ccy": "CNY",
       "source": "腾讯证券",
-      "asOf": "2026-11-20",
-      "price": 1231.09,
+      "asOf": "2026-11-27",
+      "price": 1346.25,
       "peak": {
         "value": 2255.25,
         "date": "2026-07-01",
         "kind": "rolling_2000_sessions",
         "windowLimit": 2000,
-        "sampleSessions": 1668,
+        "sampleSessions": 1673,
         "windowStart": "2020-01-02",
-        "windowEnd": "2026-11-20",
+        "windowEnd": "2026-11-27",
         "fullWindow": false,
         "field": "intradayHigh"
       },
@@ -866,66 +885,77 @@ window.DRAWDOWN = {
       "priceBasis": "index",
       "quality": {
         "status": "checked",
-        "expectedSession": "2026-11-20",
+        "expectedSession": "2026-11-27",
         "calendar": "XSHG",
         "settlementDelayMinutes": 20,
-        "observedAt": "2026-11-21T05:12:22.953434+00:00",
-        "rows": 1668,
+        "observedAt": "2026-11-29T12:48:30.480125+00:00",
+        "rows": 1673,
         "start": "2020-01-02",
-        "end": "2026-11-20",
+        "end": "2026-11-27",
         "approvedJumps": [
           "2024-09-30",
-          "2024-10-08"
+          "2024-10-08",
+          "2026-11-27"
         ],
         "reviewedSplits": []
       },
-      "drawdown": -0.4541,
+      "drawdown": -0.4031,
       "ma200": {
-        "value": 1571.07,
-        "dist": -0.2164
+        "value": 1563.27,
+        "dist": -0.1388
       },
       "levels": [
         {
           "d": -0.1,
           "price": 2029.73,
-          "dist": 0.6487,
+          "dist": 0.5077,
           "hit": true
         },
         {
           "d": -0.2,
           "price": 1804.2,
-          "dist": 0.4655,
+          "dist": 0.3402,
           "hit": true
         },
         {
           "d": -0.3,
           "price": 1578.67,
-          "dist": 0.2823,
+          "dist": 0.1726,
           "hit": true
         },
         {
           "d": -0.4,
           "price": 1353.15,
-          "dist": 0.0991,
+          "dist": 0.0051,
           "hit": true
         },
         {
           "d": -0.5,
           "price": 1127.62,
-          "dist": -0.084,
+          "dist": -0.1624,
           "hit": false
         }
       ],
       "platforms": [
         {
           "low": 1279.66,
+          "high": 1359.87,
+          "mid": 1325.05,
+          "days": 57,
+          "first": "2025-11-18",
+          "last": "2026-11-27",
+          "type": "current",
+          "dist": -0.0157
+        },
+        {
+          "low": 1405.07,
           "high": 1488.66,
-          "mid": 1375.96,
-          "days": 111,
-          "first": "2025-11-11",
-          "last": "2026-11-13",
+          "mid": 1449.16,
+          "days": 38,
+          "first": "2026-01-06",
+          "last": "2026-10-13",
           "type": "resistance",
-          "dist": 0.1177
+          "dist": 0.0764
         },
         {
           "low": 1640.46,
@@ -935,7 +965,7 @@ window.DRAWDOWN = {
           "first": "2026-05-06",
           "last": "2026-09-23",
           "type": "resistance",
-          "dist": 0.3638
+          "dist": 0.2472
         },
         {
           "low": 1552.89,
@@ -945,7 +975,7 @@ window.DRAWDOWN = {
           "first": "2026-01-23",
           "last": "2026-09-29",
           "type": "resistance",
-          "dist": 0.2668
+          "dist": 0.1585
         }
       ],
       "zone": "回撤40–50%",
@@ -955,40 +985,40 @@ window.DRAWDOWN = {
   "pipeline": {
     "state": {
       "QQQ": {
-        "maxHit": 0.2,
-        "asOf": "2026-11-20"
+        "maxHit": 0.1,
+        "asOf": "2026-11-27"
       },
       "SPY": {
-        "maxHit": 0.1,
-        "asOf": "2026-11-20"
+        "maxHit": 0,
+        "asOf": "2026-11-27"
       },
       "DIA": {
-        "maxHit": 0.1,
-        "asOf": "2026-11-20"
+        "maxHit": 0,
+        "asOf": "2026-11-27"
       },
       "IWM": {
         "maxHit": 0.1,
-        "asOf": "2026-11-20"
+        "asOf": "2026-11-27"
       },
       "SH000001": {
         "maxHit": 0.1,
-        "asOf": "2026-11-20"
+        "asOf": "2026-11-27"
       },
       "SH000300": {
         "maxHit": 0.3,
-        "asOf": "2026-11-20"
+        "asOf": "2026-11-27"
       },
       "SH000510": {
         "maxHit": 0.2,
-        "asOf": "2026-11-20"
+        "asOf": "2026-11-27"
       },
       "SZ399006": {
         "maxHit": 0.4,
-        "asOf": "2026-11-20"
+        "asOf": "2026-11-27"
       },
       "SH000688": {
         "maxHit": 0.4,
-        "asOf": "2026-11-20"
+        "asOf": "2026-11-27"
       }
     },
     "pendingAlerts": [],

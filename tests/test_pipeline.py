@@ -117,7 +117,19 @@ class CalendarChecks(unittest.TestCase):
         self.assertEqual(fetch.load_reviewed_jumps('nonexistent-xyz.json'),{})
         loaded=fetch.load_reviewed_jumps()
         self.assertEqual(loaded['SZ399006']['2024-09-30'],0.1536)
-        self.assertEqual(len(loaded['SH000688']),2)
+        self.assertEqual(len(loaded['SH000688']),3)
+        self.assertEqual(loaded['SH000688']['2026-11-27'],0.1507)
+        self.assertEqual(loaded['588000']['2026-11-27'],0.1736)
+        self.assertEqual(loaded['SMH']['2026-11-23'],0.1503)
+    def test_product_refresh_forwards_approved_jumps(self):
+        import refresh_asset_prices as rap
+        sent={}
+        def fake_checked(rows,market,now,**kw):
+            sent.update(kw);return (rows,{'status':'checked'})
+        recent=[('2026-10-28',100,100,101,99),('2026-10-29',116,116,118,115)]
+        with patch.object(rap,'checked_rows',side_effect=fake_checked),patch.object(rap,'fetch_longbridge',return_value=recent):
+            rap.fetch_price_rows('QQQ','US','QQQ.US',NOW,0.15,'longbridge',approved_moves={'2026-10-29':0.16})
+        self.assertEqual(sent.get('approved_moves'),{'2026-10-29':0.16})
 
 class AlertChecks(unittest.TestCase):
     def baseline(self):

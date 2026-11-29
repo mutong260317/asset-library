@@ -13,6 +13,7 @@ from longbridge_source import (configure_snapshot, fetch_longbridge, fetch_produ
                                product_symbol, rows_from_candles)
 from market_quality import checked_rows,utc_now,last_closed_session
 from refresh_store import atomic_text,refresh_lock
+from fetch_drawdown import load_reviewed_jumps
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -33,12 +34,12 @@ def _product_df_to_rows(df):
     return out
 
 
-def fetch_price_rows(code,market,symbol,now,limit,provider,split_ratios=None):
+def fetch_price_rows(code,market,symbol,now,limit,provider,split_ratios=None,approved_moves=None):
     """Return checked close rows for the selected provider."""
     if provider=="akshare":
         import akshare as ak
         if market=="US":
-            df=ak.stock_us_daily(symbol=code,adjust="")
+            df=ak.stock_us_hist_sina(symbol=code,adjust="")
         else:
             sina_symbol=("sh" if code.startswith("5") else "sz")+code
             df=ak.fund_etf_hist_sina(symbol=sina_symbol)
@@ -49,7 +50,8 @@ def fetch_price_rows(code,market,symbol,now,limit,provider,split_ratios=None):
         raw=[r for r in all_rows if r[0]>=cutoff]
     else:
         raw=fetch_longbridge(symbol,market,now,recent=True)
-    return checked_rows(raw,market,now,minimum_rows=1,max_daily_move=limit,split_ratios=split_ratios)
+    return checked_rows(raw,market,now,minimum_rows=1,max_daily_move=limit,
+                        split_ratios=split_ratios,approved_moves=approved_moves)
 
 
 def refresh(root=ROOT, input_file=None, provider="longbridge", require_complete=False):
@@ -65,10 +67,12 @@ def refresh(root=ROOT, input_file=None, provider="longbridge", require_complete=
         splits={}
         for action in actions['entries']:
             splits.setdefault(action['code'],{})[action['date']]=action['newSharesPerOldShare']
+        reviewed=load_reviewed_jumps()
         candles = fetch_product_candles(A['assets'], now) if provider == 'longbridge' and not input_file else [None] * len(A['assets'])
         for asset, bars in zip(A['assets'], candles):
             code=asset['c'];market=asset['m']
             symbol=code if market=='US' else ('sh' if code.startswith('5') else 'sz')+code
+            approved=reviewed.get(code)
             item={'code':code,'symbol':product_symbol(code,market),'value':None,'asOf':None,
                   'source':None,'basis':'unadjusted','status':'unavailable'}
             try:
@@ -76,9 +80,9 @@ def refresh(root=ROOT, input_file=None, provider="longbridge", require_complete=
                 # this is an engineering guard, not an investment risk limit.
                 limit=.60 if asset['cat']=='杠杆' else .15
                 if provider == 'longbridge' and not input_file:
-                    rows,quality=checked_rows(rows_from_candles(bars, market), market, now, minimum_rows=1, max_daily_move=limit,split_ratios=splits.get(code))
+                    rows,quality=checked_rows(rows_from_candles(bars, market), market, now, minimum_rows=1, max_daily_move=limit,split_ratios=splits.get(code),approved_moves=approved)
                 else:
-                    rows,quality=fetch_price_rows(code,market,symbol,now,limit,provider,split_ratios=splits.get(code))
+                    rows,quality=fetch_price_rows(code,market,symbol,now,limit,provider,split_ratios=splits.get(code),approved_moves=approved)
                 item.update(value=rows[-1][2],asOf=rows[-1][0],source=source_name,status='checked')
                 item['dailyMoveReviewLimit']=limit
                 if quality.get('reviewedSplits'):item['reviewedSplits']=quality['reviewedSplits']

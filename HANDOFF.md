@@ -1,5 +1,15 @@
 # HANDOFF.md — 当前交接
 
+## 2026-11-29 W48 行情刷新（至 2026-11-27 收盘，已本地应用；含数据源修复与一次来源切换）
+
+- 运行条件：Windows 设置 `LONGBRIDGE_REGION=cn`（`longbridge` CLI `v0.28.6`），执行 `.venv\Scripts\python scripts\refresh_market.py --provider longbridge --accept-source-change --apply`。
+- 起因：W48 研究提交（`02964ab`）推送后，Pages CI 的 `--site-release` 闸门报 50 个 DD-ERROR——产品价格与 drawdown 仍停在 2026-11-21，而最近已收盘交易日为 2026-11-27。研究任务本身不刷行情，故补做本轮统一行情刷新。
+- 代码修复（AkShare 1.20.46 起函数更名，旧名直接抛错）：`fetch_drawdown.py` 美股 `stock_us_daily`→`stock_us_hist_sina`、A 股指数 `stock_zh_index_daily`→`index_zh_daily_sina`；`refresh_asset_prices.py` 美股 `stock_us_daily`→`stock_us_hist_sina`。
+- 复核机制增强：`refresh_asset_prices.py` 现复用 `fetch_drawdown.load_reviewed_jumps()`，把经复核的真实跳变以 `approved_moves` 传入 `checked_rows`（此前该清单仅对宽基生效）。新增 3 条 `reviewed_jumps.json` 复核记录（均经 Longbridge + AkShare 两源一致）：产品 `588000` 2026-11-27 +0.1736、产品 `SMH` 2026-11-23 +0.1503、指数 `SH000688` 2026-11-27 +0.1507。
+- 一次来源切换（已显式复核）：`SPY` 因 Longbridge 全历史 2020-11-18 一根 K 线 open(360.91)>high(356.87) 数据错误而无法通过，切换至 AkShare(新浪)，重叠日修订 0.00%；其余 8 只宽基维持原源。Yahoo 国际源受代理节点故障影响不可用，不影响结论。
+- 数据变更：41/41 产品与 9/9 宽基全部更新至 2026-11-27 收盘；生成价格快照 `snapshots/prices/2026-11-29T204825.json`；研究日期、decision、权重、持仓均未改动。
+- 验证全绿：`node validate.js`、`validate-cli.js`（含默认/`--site-release`，三档各 100、0 errors/0 warnings）、`node --test tests/validate.test.js` 27/27、Python `unittest` 38/38（新增 1 个产品 approved-jump 接线测试）。
+
 ## 2026-11-29 W48 估值研究更新（至研究日 2026-11-27，已同步；飞书外发见下）
 
 - 基线：远程 main 最新 `cf4b3a2`（W47 已全链路完成并部署，工作区干净）；本任务只做研究/估值/周报，不重复刷行情，研究日期自 W47（2026-11-20）推进到 2026-11-27（周五）。

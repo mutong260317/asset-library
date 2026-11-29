@@ -102,13 +102,13 @@ def fetch_us_akshare(symbol):
     前复权因子会在除权日跳变，可能夸大正常单日跌幅并误报，故用未复权。
     """
     import akshare as ak
-    return _df_to_rows(ak.stock_us_daily(symbol=symbol, adjust=""))
+    return _df_to_rows(ak.stock_us_hist_sina(symbol=symbol, adjust=""))
 
 
 def fetch_a_akshare(symbol):
     """AkShare 新浪A股指数日K，返回 list[(date, open, close, high, low)]"""
     import akshare as ak
-    return _df_to_rows(ak.stock_zh_index_daily(symbol=symbol))
+    return _df_to_rows(ak.index_zh_daily_sina(symbol=symbol))
 
 
 def load_reviewed_jumps(path=REVIEWED_JUMPS_FILE):
