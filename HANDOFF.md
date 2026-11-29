@@ -1,5 +1,14 @@
 # HANDOFF.md — 当前交接
 
+## 2026-11-29 W48 估值研究更新（至研究日 2026-11-27，已同步；飞书外发见下）
+
+- 基线：远程 main 最新 `cf4b3a2`（W47 已全链路完成并部署，工作区干净）；本任务只做研究/估值/周报，不重复刷行情，研究日期自 W47（2026-11-20）推进到 2026-11-27（周五）。
+- 研究更新：41 只资产 signal 的 asOf/cyc/val/valAsOf/cycleReason 全部更新到 2026-11-27（经 `.tmp/apply_w48.js`，assets 数组锚定限定、`.test()` 判匹配、同值不报错）；顶层 meta（updated/week/generatedBy=asset-library-weekly-48）、snap、summary 五条、marketBrief 头部（asOf/headline/reviewedAt）、history 追加 41 条 W48、log 追加 1 条；archive 生成 `snapshots/research/2026-W48.json` 并刷新 catalog。decision/权重/持仓/ret 全部未动。
+- 客观数据要点：本周是 W47 去杠杆后的同步强 risk-on 反弹，弹性越大反弹越猛——标普 7297.49（周 +5.60%）、纳指100 +6.78%、SMH +10.0%、SOXX +8.65%、TQQQ +18.57%、SOXL +19.43%；A 股成长领涨（科创50 +11.31%、创业板 +10.81%、中证2000 +8.6%），银行 -1.4%、长债小幅回落。美债收益率随风险偏好修复小幅回升（10年 4.92→4.94%、2年 4.63→4.69%、30年 5.31→5.33%），再次印证 W47 利率下行是 risk-off 结果而非宽松确认；上海金 764.55→784（周 +2.54%）超跌反弹。关键判断：标普 CAPE 由 35.7 回到 40.7（约为历史均值 17.8 的 229%），美股宽基 5 年价格分位仍 88–97，反弹后更不便宜、不追高；SOXX/MTUM/VGT 的 0.4/1.2 分位为拆分失真、A股半导体为低价格高估值（PE78–87），均不可误读为低估。
+- 测试基线修复：研究提交后重新生成 `reports/audits/upstream-research.json`（researchAsOf=2026-11-27、41 资产、decision/ret 不变、upstream=2601abc）。本地全绿：node validate.js、validate-cli.js（三档各 100、0 errors/0 warnings）、node --test 27/27、python unittest 37/37。
+- 交付：`reports/2026-W48.md` 七部分周报；提交 `2601abc`（研究）+ `9f63d09`（审计基线）。
+- 飞书身份：当前 lark-cli 运行身份为「Hugo 龚」（open_id `ou_153377…`、tenant `1a3e14f4`）。原任务指定的文档《资产配置方案 v2》、群「资产配置推送」、旧 open_id 对该身份仍不可达（W47 已实测），沿用 W47 绕行：新建当前账号文档 + 向私有群「牧童说, 龚皓轩」`oc_80c911…` 推三类 + 向本人当前 open_id 私聊。若需写回原文档/原群，需先把资源共享给当前账号。
+
 ## 2026-11-22 W47 估值研究更新（至研究日 2026-11-20，已同步并部署；飞书外发受阻）
 
 - 基线：远程 main 最新 `fcd38c4`（W47 收盘行情已就绪，本任务只做研究/估值/周报，不重复刷行情）；研究日期自 W46（2026-11-13）推进到 2026-11-20。
