@@ -1,5 +1,17 @@
 # HANDOFF.md — 当前交接
 
+## 2026-12-01 配置组合页新增「预算分配 / 持仓再平衡计算器」（纯前端，本地待提 PR）
+
+- 基线：远程 main 最新 `e9cc0a4`（2026-12-01 行情已刷新至 A 股 2026-12-01 / 美股 2026-11-30）。审查分支 `feat/local-rebalance-calculator`，未推送 main。
+- 改动（纯前端实用工具升级，**零数据改动**：data.js / drawdown.js / snapshots/ 逐字节与 main 一致，收盘价、研究日期、目标权重、研究结论均未动）：
+  1. 新增 `rebalance.js`（UMD 纯逻辑层，浏览器 `window.REBALANCE` / Node `require` 双用，无网络、无 DOM、无 localStorage）。核心纯函数：`allocateAmounts`（预算按目标权重分配，四舍五入到分且总和守恒，最大余数法）、`estimateShares`（金额÷收盘价向下取整，缺失/非法价格返回 null 不猜值）、`computeDeviations`（当前占比 vs 目标权重偏离度 + 应补/应减 + ±5pp 预警）、`marketRows`、`buildMemo`（Markdown 备忘）。
+  2. `index.html`：配置组合页新增计算器区块。①「新资金建仓」：输入 A 股人民币或美股美元预算 + 保守/基准/激进档位，按 data.js 目标权重实时算出每只 ETF 建议金额与参考收盘价/参考股数；②「持仓再平衡」：逐标的输入当前金额，实时算当前占比、偏离（pp）、应补/应减金额并高亮超出 ±5pp 的预警行。所有输入仅存 `localStorage`（键 `asset-library.rebalance.v1`），提供一键清空、JSON 导入/导出、一键复制 Markdown 备忘（明确标注「仅按静态目标权重算术计算，不构成自动交易建议」及研究日期 2026-11-27 与所用收盘日）。沿用现有轻量风格，390px 手机端表格转卡片式 grid、无横向溢出。
+  3. `.github/workflows/pages.yml`：发布复制清单加入 `rebalance.js`（否则线上站点缺该脚本）。`scripts/live_market.py` STATIC 映射与 `tests/smoke_page.py` 公开请求白名单同步加入 `rebalance.js`。
+  4. `tests/validate.test.js` 新增 4 条回归：权重分配、四舍五入守恒（含 24 只真实权重与非整预算）、缺失价格处理、偏离计算、Markdown 备忘含免责与日期。
+- 验证（本地全绿）：`node validate.js`（41 只、三档各 100、0 错误）；`node --test tests/validate.test.js` 33/33（原 29 + 新 4）；`.venv` Python `unittest` 43/43；`node validate-cli.js --site-release`（live 发布闸门）0 errors/0 warnings；`python tests/smoke_page.py` 全场景通过（1440/768/390 三宽度无横向溢出、无 JS 报错，公开模式白名单含 rebalance.js）。计算器交互经 Edge headless 专项验证：建仓 24/17 行、再平衡输入自动回算、三宽度 scrollWidth≤clientWidth。
+- 边界与限制：① 计算器为纯算术，不读取/修改任何行情与结论，不构成交易建议；② 金额为「最小单位结算 + 最大余数」，参考股数向下取整（未含 A 股 100 股手数、最小交易单位与手续费，备忘中已注明「参考」）；③ 0 权重资产在表中保留并标灰，便于再平衡时识别「目标 0 但仍有持仓」需清出的情形；④ 本地 Python 依赖已装入仓库内 `.venv/`（gitignore，不入库），CI 沿用 `pages.yml` 的 exchange-calendars+requests 安装；⑤ `--site-release` 为 live 模式，若合入时交易日已推进、最新收盘日过期属正常预期（与历史一致），需后续独立行情刷新恢复新鲜度。
+- 交付：改动 5 文件 + 新增 1 文件，待提 PR；未推送 main。
+
 ## 2026-12-01 合并 PR #10 后行情刷新（A 股 2026-12-01 / 美股 2026-11-30）与批重试加固
 
 - 背景：合入 PR #10（`2fa5286`，数据源韧性与分析图表）后，线上实时发布门禁要求刷新至最新已完成交易日；实测 41 只产品走 Longbridge 单批超过 20/30s 限流窗口时，单轮重试偶发遗留 1-2 只缺失。

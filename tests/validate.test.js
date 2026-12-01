@@ -138,3 +138,69 @@ test('market brief has dated adjusted closes and linkable evidence', () => {
   assert.ok(brief.sources.length > 0);
   assert.ok(brief.sources.every(source => source.label && new URL(source.url).protocol === 'https:'));
 });
+
+test('rebalance allocates budget by weight and preserves rounding sum', () => {
+  const R = require('../rebalance.js');
+  assert.deepEqual(R.allocateAmounts(1000000, [30, 20, 50]), [300000, 200000, 500000]);
+  // 四舍五入守恒：三等分 100 元，各保留 2 位小数且总和 = 100
+  const thirds = R.allocateAmounts(100, [1, 1, 1]);
+  assert.ok(Math.abs(thirds.reduce((a, b) => a + b, 0) - 100) < 1e-9);
+  thirds.forEach(v => assert.ok(Number.isFinite(v) && Math.abs(v * 100 - Math.round(v * 100)) < 1e-9));
+  // 非整预算 + 真实 A 股保守档权重（24 只，含 0 权重），仍守恒且各保留 2 位小数
+  const w = [16, 6, 3, 5, 13, 7, 4, 2, 3, 7, 3, 3, 2, 0, 0, 0, 0, 2, 0, 2, 4, 12, 4, 2];
+  const amounts = R.allocateAmounts(12345.67, w);
+  assert.ok(Math.abs(amounts.reduce((a, b) => a + b, 0) - 12345.67) < 1e-6);
+  amounts.forEach(v => assert.ok(Math.abs(v * 100 - Math.round(v * 100)) < 1e-9));
+  // 无效预算返回全 0，不抛错
+  assert.deepEqual(R.allocateAmounts(0, [30, 20, 50]), [0, 0, 0]);
+  assert.deepEqual(R.allocateAmounts(-1, [30, 20, 50]), [0, 0, 0]);
+  assert.deepEqual(R.allocateAmounts(100, []), []);
+});
+
+test('rebalance handles missing or invalid prices without guessing', () => {
+  const R = require('../rebalance.js');
+  assert.equal(R.estimateShares(10000, null), null);
+  assert.equal(R.estimateShares(10000, 0), null);
+  assert.equal(R.estimateShares(10000, -5), null);
+  assert.equal(R.estimateShares(10000, NaN), null);
+  assert.equal(R.estimateShares(10000, 119.311), 83);
+  assert.equal(R.estimateShares(0, 119.311), 0);
+  const assets = [
+    { c: 'X1', n: 'A', m: 'A', decision: { w: { c: 50, y: 0, a: 0 } }, signal: { price: 10, priceAsOf: '2026-01-01', priceStatus: 'checked' } },
+    { c: 'X2', n: 'B', m: 'A', decision: { w: { c: 50, y: 0, a: 0 } }, signal: { price: null, priceAsOf: null, priceStatus: 'unavailable' } }
+  ];
+  const rows = R.marketRows(assets, 'A', 'c');
+  assert.equal(rows[0].price, 10);
+  assert.equal(rows[1].price, null);
+});
+
+test('rebalance deviation computes over/under weight and buy/sell delta', () => {
+  const R = require('../rebalance.js');
+  const dev = R.computeDeviations([6000, 2000], [50, 50]);
+  assert.equal(dev.total, 8000);
+  const a = dev.rows[0], b = dev.rows[1];
+  assert.ok(Math.abs(a.currentPct - 75) < 1e-9);
+  assert.ok(Math.abs(a.deviation - 25) < 1e-9);
+  assert.ok(Math.abs(a.delta + 2000) < 1e-9);
+  assert.equal(a.warn, true);
+  assert.ok(Math.abs(b.currentPct - 25) < 1e-9);
+  assert.ok(Math.abs(b.deviation + 25) < 1e-9);
+  assert.ok(Math.abs(b.delta - 2000) < 1e-9);
+  assert.equal(b.warn, true);
+  const balanced = R.computeDeviations([5100, 4900], [50, 50]).rows;
+  assert.ok(balanced.every(r => r.warn === false));
+});
+
+test('rebalance markdown memo carries disclaimer and dated source', () => {
+  const R = require('../rebalance.js');
+  const rows = [
+    { code: '510300', name: '沪深300ETF', weight: 50, price: 4.159, priceAsOf: '2026-12-01' },
+    { code: '511520', name: '政金债ETF', weight: 50, price: 119.311, priceAsOf: '2026-12-01' }
+  ];
+  const memo = R.buildMemo({ mode: 'build', market: 'A', tier: 'c', budget: '10000', meta: { updated: '2026-11-27', week: 'W48' }, rows });
+  assert.ok(memo.includes('不构成自动交易建议'));
+  assert.ok(memo.includes('研究日期：2026-11-27'));
+  assert.ok(memo.includes('收盘日：2026-12-01'));
+  assert.equal(R.buildMemo({ mode: 'build', market: 'A', tier: 'c', budget: '', meta: {}, rows }), null);
+  assert.equal(R.buildMemo({ mode: 'rebalance', market: 'A', tier: 'c', holdings: {}, meta: {}, rows }), null);
+});

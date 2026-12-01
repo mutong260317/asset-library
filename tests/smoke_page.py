@@ -293,7 +293,7 @@ def run():
             page=context.new_page()
             def static_public(route):
                 rel=urlsplit(route.request.url).path.lstrip('/') or 'index.html'
-                allowed=('index.html','data.js','drawdown.js','validate.js','release-policy.js','market-board.js','reports/catalog.js')
+                allowed=('index.html','data.js','drawdown.js','validate.js','release-policy.js','market-board.js','rebalance.js','reports/catalog.js')
                 assert rel in allowed, 'Unexpected public request: '+rel
                 body = (ROOT/rel).read_bytes()
                 if rel == 'data.js':
