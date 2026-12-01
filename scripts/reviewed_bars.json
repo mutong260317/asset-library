@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "SPY-US-longbridge-2020-11-18",
+      "symbol": "SPY.US",
+      "source": "Longbridge",
+      "basis": "qfq",
+      "date": "2020-11-18",
+      "original": [360.91, 356.28, 356.87, 355.51],
+      "replacement": [360.91, 356.28, 361.50, 356.24],
+      "reviewedAt": "2026-12-01",
+      "reviewedBy": "Codex",
+      "reason": "开盘价高于最高价。长桥 forward 与 none 返回同一根原始 K 线，前后各一交易日的 OHLC 与新浪、Yahoo 一致。两家独立源在美东常规交易时段的 O/C/H/L 一致（四舍五入至美分），仅替换错误的高低价。",
+      "observations": [
+        {
+          "source": "Longbridge",
+          "reference": "quote.history_candlesticks_by_date SPY.US 2020-11-17..2020-11-19 adjust_type=forward/none trade_sessions=intraday",
+          "ohlc": [360.91, 356.28, 356.87, 355.51]
+        },
+        {
+          "source": "AkShare(新浪)",
+          "reference": "https://finance.sina.com.cn/staticdata/us/SPY",
+          "ohlc": [360.91, 356.28, 361.50, 356.24]
+        },
+        {
+          "source": "Yahoo Finance",
+          "reference": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?period1=1605571200&period2=1605916800&interval=1d",
+          "ohlc": [360.91, 356.28, 361.50, 356.24]
+        }
+      ]
+    },
+    {
+      "id": "DIA-US-longbridge-2020-11-18",
+      "symbol": "DIA.US",
+      "source": "Longbridge",
+      "basis": "qfq",
+      "date": "2020-11-18",
+      "original": [299.2,294.76,295.221,294.45],
+      "replacement": [299.2,294.76,299.75,294.76],
+      "reviewedAt": "2026-12-01",
+      "reviewedBy": "Codex",
+      "reason": "开盘价高于最高价。新浪与腾讯的未复权日线 O/C/H/L 一致，与长桥的 O/C 相同。",
+      "observations": [
+        {"source":"Longbridge","reference":"quote.history_candlesticks_by_date DIA.US 2020-11-18 adjust_type=forward trade_sessions=intraday","ohlc":[299.2,294.76,295.221,294.45]},
+        {"source":"AkShare(新浪)","reference":"https://finance.sina.com.cn/staticdata/us/DIA","ohlc":[299.2,294.76,299.75,294.76]},
+        {"source":"腾讯证券","reference":"https://web.ifzq.gtimg.cn/appstock/app/usfqkline/get?param=usDIA.AM,day,,2020-11-18,10,hfq","ohlc":[299.2,294.76,299.75,294.76]}
+      ]
+    },
+    {
+      "id": "IWM-US-longbridge-2020-11-18",
+      "symbol": "IWM.US",
+      "source": "Longbridge",
+      "basis": "qfq",
+      "date": "2020-11-18",
+      "original": [178.94,175.96,176.14,175.4],
+      "replacement": [178.94,175.96,179.72,175.86],
+      "reviewedAt": "2026-12-01",
+      "reviewedBy": "Codex",
+      "reason": "开盘价高于最高价。新浪与腾讯的未复权日线 O/C/H/L 一致，与长桥的 O/C 相同。",
+      "observations": [
+        {"source":"Longbridge","reference":"quote.history_candlesticks_by_date IWM.US 2020-11-18 adjust_type=forward trade_sessions=intraday","ohlc":[178.94,175.96,176.14,175.4]},
+        {"source":"AkShare(新浪)","reference":"https://finance.sina.com.cn/staticdata/us/IWM","ohlc":[178.94,175.96,179.72,175.86]},
+        {"source":"腾讯证券","reference":"https://web.ifzq.gtimg.cn/appstock/app/usfqkline/get?param=usIWM.AM,day,,2020-11-18,10,hfq","ohlc":[178.94,175.96,179.72,175.86]}
+      ]
+    },
+    {
+      "id": "IWM-US-longbridge-2021-05-05",
+      "symbol": "IWM.US",
+      "source": "Longbridge",
+      "basis": "qfq",
+      "date": "2021-05-05",
+      "original": [224.28,222.4,224.16,221.44],
+      "replacement": [224.28,222.4,224.54,221.36],
+      "reviewedAt": "2026-12-01",
+      "reviewedBy": "Codex",
+      "reason": "开盘价高于最高价。新浪与腾讯的未复权日线 O/C/H/L 一致，与长桥的 O/C 相同。",
+      "observations": [
+        {"source":"Longbridge","reference":"quote.history_candlesticks_by_date IWM.US 2021-05-05 adjust_type=forward trade_sessions=intraday","ohlc":[224.28,222.4,224.16,221.44]},
+        {"source":"AkShare(新浪)","reference":"https://finance.sina.com.cn/staticdata/us/IWM","ohlc":[224.28,222.4,224.54,221.36]},
+        {"source":"腾讯证券","reference":"https://web.ifzq.gtimg.cn/appstock/app/usfqkline/get?param=usIWM.AM,day,,2021-05-05,10,hfq","ohlc":[224.28,222.4,224.54,221.36]}
+      ]
+    },
+    {
+      "id": "IWM-US-longbridge-2023-06-05",
+      "symbol": "IWM.US",
+      "source": "Longbridge",
+      "basis": "qfq",
+      "date": "2023-06-05",
+      "original": [181.26,179.58,180.82,178.44],
+      "replacement": [181.26,179.58,181.26,178.44],
+      "reviewedAt": "2026-12-01",
+      "reviewedBy": "Codex",
+      "reason": "开盘价高于最高价。新浪和 Yahoo 的未复权日线与长桥的 O/C/L 一致，H 四舍五入至美分后相同；腾讯的 H 为 181.39，保留差异记录。",
+      "observations": [
+        {"source":"Longbridge","reference":"quote.history_candlesticks_by_date IWM.US 2023-06-05 adjust_type=forward trade_sessions=intraday","ohlc":[181.26,179.58,180.82,178.44]},
+        {"source":"AkShare(新浪)","reference":"https://finance.sina.com.cn/staticdata/us/IWM","ohlc":[181.26,179.58,181.26,178.44]},
+        {"source":"Yahoo Finance","reference":"https://query1.finance.yahoo.com/v8/finance/chart/IWM?period1=1685923200&period2=1686009600&interval=1d","ohlc":[181.26,179.58,181.26,178.44]}
+      ]
+    }
+  ]
+}

@@ -90,6 +90,36 @@ test('report catalog points to every existing weekly report',()=>{
   assert.deepEqual(Array.from(loadJS(path.join(root,'reports/catalog.js'),'RESEARCH_REPORTS')),actual);
 });
 
+test('timeline uses the latest snapshot revision and preserves archived scores', () => {
+  const timeline=loadJS(path.join(root,'reports/catalog.js'),'RESEARCH_TIMELINE');
+  assert.equal(new Set(timeline.map(week=>week.week)).size,timeline.length);
+  assert.equal(timeline.find(week=>week.week==='2026-W44').file,'2026-W44-r2.json');
+  for(const week of timeline) {
+    const snapshot=JSON.parse(fs.readFileSync(path.join(root,'snapshots/research',week.file),'utf8'));
+    assert.equal(week.asOf,snapshot.researchAsOf);
+    assert.equal(Object.keys(week.assets).length,snapshot.assets.length);
+    for (const asset of snapshot.assets) {
+      assert.deepEqual(Array.from(week.assets[asset.c]),[asset.signal.cyc,asset.signal.val]);
+    }
+  }
+});
+
+test('split-distorted price percentiles carry dated evidence and leave research scores separate', () => {
+  const {validateAssets}=require('../validate.js');
+  const A=loadJS(path.join(root,'data.js'),'ASSETS');
+  for (const code of ['SOXX','MTUM','VGT']) {
+    const entry=A.pricePercentileQuality[code];
+    assert.equal(entry.status,'split_distorted');
+    assert.ok(fs.existsSync(path.join(root,entry.evidence)));
+    assert.notEqual(entry.reportedValue,A.assets.find(asset=>asset.c===code).signal.val);
+  }
+  A.pricePercentileQuality.SOXX.asOf='2026-11-31';
+  A.pricePercentileQuality.MTUM.reportedValue=101;
+  A.pricePercentileQuality.VGT.evidence='../private.md';
+  A.pricePercentileQuality.UNKNOWN=A.pricePercentileQuality.VGT;
+  assert.equal(validateAssets(A).errors.filter(error=>error.includes('价格分位可信度证据')).length,4);
+});
+
 test('market brief has dated adjusted closes and linkable evidence', () => {
   const brief = loadJS(path.join(root, 'data.js'), 'ASSETS').marketBrief;
   assert.ok(brief.asOf <= brief.reviewedAt);

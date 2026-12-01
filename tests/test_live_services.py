@@ -1,6 +1,7 @@
 import datetime as dt
 import json
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -33,6 +34,44 @@ class QuoteChecks(unittest.TestCase):
         self.assertEqual(fetch_quotes(['QQQ.US']),[{'symbol':'QQQ.US'}])
         self.assertEqual(run.call_args_list[0].kwargs['input'],run.call_args_list[1].kwargs['input'])
         self.assertEqual(run.call_args_list[1].kwargs['env']['LONGBRIDGE_REGION'],'cn')
+
+    @patch('longbridge_source.shutil.which', return_value='longbridge')
+    @patch('longbridge_source.subprocess.run')
+    @patch.dict('os.environ', {'LONGBRIDGE_REGION': 'global'})
+    def test_localized_reset_and_subprocess_timeout_fall_back(self, run, _which):
+        for error, kind in [(Mock(returncode=1, stderr='远程主机强迫关闭了一个现有的连接 (os error 10054)'), 'connection'),
+                            (subprocess.TimeoutExpired('longbridge', 12), 'timeout'),
+                            (Mock(returncode=1, stderr='request timeout'), 'timeout')]:
+            with self.subTest(kind=kind):
+                run.reset_mock()
+                run.side_effect = [error, Mock(returncode=0, stdout='{"id":0,"result":[{"symbol":"SPY.US"}]}')]
+                with self.assertLogs('longbridge_source', level='INFO') as logged:
+                    self.assertEqual(fetch_quotes(['SPY.US']), [{'symbol': 'SPY.US'}])
+                self.assertEqual([call.kwargs['env']['LONGBRIDGE_REGION'] for call in run.call_args_list],
+                                 ['global', 'cn'])
+                self.assertIn(kind, logged.output[0])
+                self.assertIn('region=cn', logged.output[1])
+
+    @patch('longbridge_source.time.sleep')
+    @patch('longbridge_source.shutil.which', return_value='longbridge')
+    @patch('longbridge_source.subprocess.run')
+    @patch.dict('os.environ', {'LONGBRIDGE_REGION': 'global'})
+    def test_bounded_transport_retries_and_no_auth_or_payload_retry(self, run, _which, sleep):
+        run.return_value = Mock(returncode=1, stderr='os error 10054')
+        with self.assertLogs('longbridge_source'), self.assertRaisesRegex(ValueError, 'connection.*region=cn'):
+            fetch_quotes(['SPY.US'])
+        self.assertEqual(run.call_count, 3)
+        sleep.assert_called_once_with(1)
+        for response, kind in [(Mock(returncode=1, stderr='unauthorized debug text'), 'auth'),
+                               (Mock(returncode=0, stdout='{}\n{"id":0,"error":{"code":403}}'), 'entitlement'),
+                               (Mock(returncode=0, stdout='partial {'), 'invalid_response')]:
+            with self.subTest(kind=kind):
+                run.reset_mock()
+                run.return_value = response
+                with self.assertLogs('longbridge_source') as logged, self.assertRaisesRegex(ValueError, kind):
+                    fetch_quotes(['SPY.US'])
+                run.assert_called_once()
+                self.assertNotIn('debug text', logged.output[0])
     def test_extended_quote_does_not_replace_close_and_stale_is_visible(self):
         now = dt.datetime.fromisoformat("2026-11-04T14:41:00+00:00")
         assets = [{"c": "QQQ", "m": "US"}, {"c": "SPY", "m": "US"}, {"c": "510300", "m": "A"}]

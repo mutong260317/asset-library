@@ -1,5 +1,15 @@
 # HANDOFF.md — 当前交接
 
+## 2026-12-01 数据源韧性与分析图表
+
+- 基线为远程 `main` 的 `c2784ef`，审查分支为 `feat/data-resilience-and-analytics-ui`。`data.js` 仅新增周报分位可信度元数据，研究日期、41 只产品的收盘价、权重、decision、研究评分和原始快照均保留原值。
+- 长桥区分连接、超时、鉴权、权限、限流和响应格式。默认 global 遇到连接重置或超时改用 cn，同路由最多再试一次。日志记录分类、路由与尝试次数。
+- `scripts/reviewed_bars.json` 登记 SPY、DIA、IWM 共 5 根历史 K 线的原始值和两家参考源。按标的、来源、复权口径、日期和整根原始 OHLC 精确匹配。修复只用于分析序列，保留收盘价和来源切换闸门。科创 50 的 2022-08-05 参考源不一致，继续隔离长桥序列。
+- 运行 `python scripts/audit_sources.py` 查看 41 产品、9 宽基与三源的日线质量、重叠价差和异常。实测长桥 49 项通过、科创 50 隔离，腾讯 50 项通过。采集当时新浪 24 只 A 股产品尚停在前一交易日，另 26 项通过。有源数据的可用性和门禁结果按当次交易日实测为准。
+- 资产档案和总表可见 SOXX、MTUM、VGT 的「拆股失真·勿作低估解读」。新增回撤分档对比、周期与估值时间轴。时间轴复用 `reports/catalog.js` 存放派生索引，`node scripts/archive_weekly.js --index-only` 可重建，浏览器无需访问原始归档。
+- 两个 Pages Actions 升级到 Node.js 24 版本。原工作流校验、发布白名单、main SHA 检查及提醒策略保持一致。Edge 1440/768/390 验证两图与交互，并验证快照模式隔离回撤图。
+- `node validate.js`、Node 29 项、Python 42 项通过。保留的收盘快照为 2026-11-27，实时 `--site-release` 与 `--publish` 仍各报 50 项交易日过期（当次预期 A 股 2026-12-01、美股 2026-11-30）。固定到原快照采集后的 2026-11-29T13:00Z，两道闸门各 0 错误。审查通过后需由独立行情更新恢复实时门禁。
+
 ## 2026-11-29 W48 行情刷新（至 2026-11-27 收盘，已本地应用；含数据源修复与一次来源切换）
 
 - 运行条件：Windows 设置 `LONGBRIDGE_REGION=cn`（`longbridge` CLI `v0.28.6`），执行 `.venv\Scripts\python scripts\refresh_market.py --provider longbridge --accept-source-change --apply`。

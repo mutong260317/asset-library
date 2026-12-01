@@ -13,6 +13,11 @@
 
   function isNum(v) { return typeof v === "number" && isFinite(v); }
 
+  function isDate(value) {
+    return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+      Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+  }
+
   function validateAssets(A) {
     var errors = [], warnings = [];
     if (!A || typeof A !== "object") return { ok: false, errors: ["ASSETS 缺失或非对象"], warnings: [], summary: "" };
@@ -27,6 +32,23 @@
     // 2) 资产代码唯一性
     var seen = {};
     L.forEach(function (x) { if (seen[x.c]) errors.push("资产代码重复: " + x.c); seen[x.c] = 1; });
+    if (A.pricePercentileQuality !== undefined) {
+      var quality = A.pricePercentileQuality;
+      if (!quality || typeof quality !== "object" || Array.isArray(quality)) {
+        errors.push("价格分位可信度配置必须为标的映射");
+      } else {
+        Object.keys(quality).forEach(function (code) {
+          var entry = quality[code];
+          if (!Object.hasOwn(seen, code) || !entry || entry.status !== "split_distorted" ||
+              entry.basis !== "unadjusted" || !Number.isInteger(entry.years) || entry.years < 1 ||
+              !isDate(entry.asOf) || (A.meta && entry.asOf > A.meta.updated) ||
+              !isNum(entry.reportedValue) || entry.reportedValue < 0 || entry.reportedValue > 100 ||
+              typeof entry.evidence !== "string" || !/^reports\/\d{4}-W\d{2}\.md$/.test(entry.evidence)) {
+            errors.push(code + " 价格分位可信度证据非法");
+          }
+        });
+      }
+    }
 
     // 3) 资产数量与市场
     var aCount = 0, usCount = 0;
