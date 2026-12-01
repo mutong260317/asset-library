@@ -369,6 +369,50 @@
     .timeline-week-control{grid-column:1/-1}
     .dd-comparison-row,.dd-comparison-scale{grid-template-columns:83px minmax(0,1fr) 49px;gap:4px}
   }
+  /* ===== 预算分配 / 持仓再平衡计算器 ===== */
+  .rebal-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+  .rebal-toolbar .tabs{margin:0}
+  .rebal-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .rebal-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}
+  .rebal-field{display:flex;flex-direction:column;gap:4px;min-width:130px}
+  .rebal-field label{font-size:11px;color:var(--sub);font-weight:700}
+  .rebal-field select,.rebal-field input{min-height:38px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:13px;padding:6px 10px}
+  .rebal-field select:focus,.rebal-field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(46,107,230,.12);outline:none}
+  .rebal-field input[type=number]{width:190px}
+  .rebal-total-val{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+  .rebal-note{margin:0 0 10px}
+  .rebal-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:0}
+  .rebal-table th{background:#F5F8FC;color:var(--sub);text-align:right;padding:8px 10px;font-size:11px;font-weight:700;border-bottom:1px solid var(--line);white-space:nowrap}
+  .rebal-table th:first-child{text-align:left}
+  .rebal-table td{padding:7px 10px;border-bottom:1px solid #EEF1F7;text-align:right;font-variant-numeric:tabular-nums;vertical-align:middle}
+  .rebal-table td:first-child{text-align:left}
+  .rebal-table .rc{font-weight:800;color:var(--blue)}
+  .rebal-table .rn{color:var(--sub);font-size:11px}
+  .rebal-table .rw{font-weight:700}
+  .rebal-table tr.rw-zero .rc,.rebal-table tr.rw-zero .rn{color:#B6BFD0}
+  .rebal-table input.rhold{width:130px;border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:12.5px;text-align:right;background:#fff;color:var(--ink)}
+  .rebal-table input.rhold:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(46,107,230,.12);outline:none}
+  .rd-pos{color:var(--red);font-weight:700}
+  .rd-neg{color:var(--green);font-weight:700}
+  .rd-zero{color:var(--sub)}
+  .rebal-table tr.rebal-warn{background:var(--orange-soft)}
+  .rebal-table tr.rebal-warn .rw{color:var(--orange)}
+  .rebal-table tfoot td{font-weight:800;background:#F7F9FC;border-top:1px solid var(--line);border-bottom:none}
+  .rebal-empty{text-align:center;color:#9AA6BC;padding:20px;font-size:12.5px}
+  .rebal-status{font-size:11.5px;color:var(--green);min-height:16px;margin-top:8px}
+  .rebal-disclaimer{margin-top:12px;font-size:11px;color:var(--sub);line-height:1.7;border-left:3px solid var(--orange);background:var(--orange-soft);border-radius:8px;padding:8px 12px}
+  @media(max-width:560px){
+    .rebal-table thead{display:none}
+    .rebal-table,.rebal-table tbody,.rebal-table tfoot,.rebal-table tr{display:block;width:100%}
+    .rebal-table tbody tr,.rebal-table tfoot tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:8px 0;gap:2px 8px}
+    .rebal-table td{display:block;border:0;padding:4px 8px;text-align:left;white-space:normal}
+    .rebal-table td::before{content:attr(data-l);color:var(--sub);font-size:10.5px;display:block;font-weight:600;margin-bottom:1px}
+    .rebal-table td.rc-cell{grid-column:1/-1}
+    .rebal-table input.rhold{width:100%}
+    .rebal-field,.rebal-field input[type=number],.rebal-field select{width:100%}
+    .rebal-actions{width:100%}
+    .rebal-actions button{flex:1;white-space:nowrap}
+  }
 </style>
 </head>
 <body>
@@ -530,6 +574,61 @@
       <span class="hint">名义权重 ≠ 真实暴露 · 高度重叠组需合并计算</span>
     </div>
     <div id="ovBox"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h">
+      <h2><span class="ic">⚖</span>预算分配 / 持仓再平衡计算器</h2>
+      <span class="hint">仅按 data.js 静态目标权重算术计算 · 不构成自动交易建议 · 输入仅保存在本机浏览器</span>
+    </div>
+    <div class="rebal-toolbar">
+      <div class="tabs" id="rebalMode" role="group" aria-label="计算器模式">
+        <button type="button" class="tab on" data-mode="build" aria-pressed="true">新资金建仓</button>
+        <button type="button" class="tab" data-mode="rebalance" aria-pressed="false">持仓再平衡</button>
+      </div>
+      <div class="rebal-actions">
+        <button type="button" class="cancel-btn" id="rebalExport">导出 JSON</button>
+        <button type="button" class="cancel-btn" id="rebalImport">导入 JSON</button>
+        <button type="button" class="cancel-btn" id="rebalClear">清空</button>
+        <button type="button" class="add-btn" id="rebalCopy">复制 Markdown 备忘</button>
+      </div>
+    </div>
+    <input type="file" id="rebalFile" accept="application/json,.json" hidden>
+    <div class="rebal-controls">
+      <div class="rebal-field">
+        <label for="rebalMarket">市场</label>
+        <select id="rebalMarket">
+          <option value="A">A 股 · CNY</option>
+          <option value="US">美股 · USD</option>
+        </select>
+      </div>
+      <div class="rebal-field">
+        <label for="rebalTier">档位</label>
+        <select id="rebalTier">
+          <option value="c">保守</option>
+          <option value="y" selected>基准</option>
+          <option value="a">激进</option>
+        </select>
+      </div>
+      <div class="rebal-field" id="rebalBudgetField">
+        <label for="rebalBudget">预算金额</label>
+        <input type="number" id="rebalBudget" min="0" step="any" inputmode="decimal" placeholder="如 100000">
+      </div>
+      <div class="rebal-field" id="rebalTotalField" hidden>
+        <label>当前持仓合计</label>
+        <span class="rebal-total-val" id="rebalTotal">—</span>
+      </div>
+    </div>
+    <p class="market-note rebal-note" id="rebalNote"></p>
+    <div class="tblwrap">
+      <table class="rebal-table" id="rebalTable">
+        <thead id="rebalHead"></thead>
+        <tbody id="rebalBody"></tbody>
+        <tfoot id="rebalFoot"></tfoot>
+      </table>
+    </div>
+    <div class="rebal-status" id="rebalStatus" role="status" aria-live="polite"></div>
+    <div class="rebal-disclaimer" id="rebalDisclaimer"></div>
   </div>
 
   <div class="sec">
@@ -704,6 +803,7 @@
 <script src="./drawdown.js"></script>
 <script src="./release-policy.js"></script>
 <script src="./reports/catalog.js"></script>
+<script src="./rebalance.js"></script>
 <script>
 /* ============ 启动与数据安全层 ============ */
 (function () {
@@ -1967,6 +2067,248 @@
   show(initial);
 })();
 </script>
+<script>
+/* ============ 预算分配 / 持仓再平衡计算器（本地逻辑，绝不上传） ============ */
+(function () {
+  if (!document.body.classList.contains("assets-ready")) return;
+  if (!window.REBALANCE) { console.error("rebalance: REBALANCE 未加载"); return; }
+  var R = window.REBALANCE;
+  var A = window.ASSETS;
+  var L = A.assets;
+  var STORE_KEY = "asset-library.rebalance.v1";
+
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  var els = {
+    mode: document.getElementById("rebalMode"),
+    market: document.getElementById("rebalMarket"),
+    tier: document.getElementById("rebalTier"),
+    budgetField: document.getElementById("rebalBudgetField"),
+    budget: document.getElementById("rebalBudget"),
+    totalField: document.getElementById("rebalTotalField"),
+    total: document.getElementById("rebalTotal"),
+    note: document.getElementById("rebalNote"),
+    head: document.getElementById("rebalHead"),
+    body: document.getElementById("rebalBody"),
+    foot: document.getElementById("rebalFoot"),
+    status: document.getElementById("rebalStatus"),
+    disclaimer: document.getElementById("rebalDisclaimer"),
+    copy: document.getElementById("rebalCopy"),
+    clear: document.getElementById("rebalClear"),
+    exportBtn: document.getElementById("rebalExport"),
+    importBtn: document.getElementById("rebalImport"),
+    file: document.getElementById("rebalFile")
+  };
+
+  var state = { mode: "build", market: "A", tier: "y", budget: "", holdings: {} };
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (saved && typeof saved === "object") {
+        if (saved.mode === "build" || saved.mode === "rebalance") state.mode = saved.mode;
+        if (saved.market === "A" || saved.market === "US") state.market = saved.market;
+        if (["c", "y", "a"].indexOf(saved.tier) >= 0) state.tier = saved.tier;
+        if (typeof saved.budget === "string" || typeof saved.budget === "number") state.budget = String(saved.budget);
+        if (saved.holdings && typeof saved.holdings === "object") state.holdings = saved.holdings;
+      }
+    } catch (e) { console.error("rebalance load", e); }
+  }
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    catch (e) { console.error("rebalance save", e); }
+  }
+
+  function marketRows() { return R.marketRows(L, state.market, state.tier); }
+  function sym() { return R.MARKET_SYMBOL[state.market]; }
+  function ccy() { return R.MARKET_CCY[state.market]; }
+  function priceDecimals() { return state.market === "A" ? 3 : 2; }
+  function fmtPrice(p) {
+    if (p == null) return "—";
+    return Number(p).toFixed(priceDecimals()).replace(/0+$/, "").replace(/\.$/, "");
+  }
+  function closeDate(rows) { return R.latestCloseDate(rows); }
+
+  function setStatus(msg) { els.status.textContent = msg || ""; if (msg) setTimeout(function () { if (els.status.textContent === msg) els.status.textContent = ""; }, 3000); }
+
+  function render() {
+    var rows = marketRows();
+    els.market.value = state.market;
+    els.tier.value = state.tier;
+    els.budget.value = state.budget;
+    els.mode.querySelectorAll(".tab").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.mode === state.mode);
+      b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode));
+    });
+    els.budgetField.hidden = state.mode !== "build";
+    els.totalField.hidden = state.mode !== "rebalance";
+    var cd = closeDate(rows);
+    els.note.innerHTML = "研究日期 <b>" + esc(A.meta.updated) + "</b>（" + esc(A.meta.week || "?") + "） · 所用收盘日 <b>" + esc(cd) + "</b>（" + ccy() + "） · 偏离预警阈值 ±" + R.DEVIATION_WARN_PCT + "pp";
+    els.disclaimer.innerHTML = "⚠ 本计算器仅按 <code>data.js</code> 静态目标权重做算术分配，金额与股数为参考估算，<b>不构成任何投资或自动交易建议</b>。所有输入仅保存在本机浏览器 localStorage，绝不上传服务器、不污染静态站点数据。";
+    if (state.mode === "build") renderBuild(rows); else renderRebalance(rows);
+    saveState();
+  }
+
+  function renderBuild(rows) {
+    var budget = parseFloat(state.budget);
+    var valid = isFinite(budget) && budget > 0;
+    els.head.innerHTML = '<tr><th>标的</th><th>目标权重</th><th>建议金额</th><th>参考收盘价</th><th>参考股数</th></tr>';
+    if (!valid) {
+      els.body.innerHTML = '<tr><td colspan="5" class="rebal-empty">请输入预算金额，实时计算每只 ETF 的建议分配金额与参考股数</td></tr>';
+      els.foot.innerHTML = "";
+      return;
+    }
+    var weights = rows.map(function (r) { return r.weight; });
+    var amounts = R.allocateAmounts(budget, weights);
+    var html = "";
+    rows.forEach(function (r, i) {
+      var amt = amounts[i];
+      var shares = R.estimateShares(amt, r.price);
+      html += '<tr' + (r.weight === 0 ? ' class="rw-zero"' : "") + '>' +
+        '<td class="rc-cell" data-l="标的"><span class="rc">' + esc(r.code) + '</span> <span class="rn">' + esc(r.name) + '</span></td>' +
+        '<td class="rw" data-l="目标权重">' + r.weight + '%</td>' +
+        '<td data-l="建议金额">' + sym() + amt.toFixed(2) + '</td>' +
+        '<td data-l="参考收盘价">' + fmtPrice(r.price) + (r.priceAsOf ? ' <span class="rn">(' + esc(r.priceAsOf) + ')</span>' : "") + '</td>' +
+        '<td data-l="参考股数">' + (shares == null ? "—" : Number(shares).toLocaleString("en-US")) + '</td>' +
+        '</tr>';
+    });
+    els.body.innerHTML = html;
+    els.foot.innerHTML = '<tr><td>合计</td><td class="rw">100%</td><td>' + sym() + budget.toFixed(2) + '</td><td colspan="2"></td></tr>';
+  }
+
+  function renderRebalance(rows) {
+    var weights = rows.map(function (r) { return r.weight; });
+    var holdings = rows.map(function (r) {
+      var raw = state.holdings[r.code];
+      var n = parseFloat(raw);
+      return (raw != null && raw !== "" && isFinite(n) && n > 0) ? n : 0;
+    });
+    var dev = R.computeDeviations(holdings, weights);
+    var hasTotal = dev.total > 0;
+    els.total.textContent = hasTotal ? sym() + dev.total.toFixed(2) : "—";
+    els.head.innerHTML = '<tr><th>标的</th><th>目标权重</th><th>当前金额</th><th>当前占比</th><th>偏离</th><th>应补/应减</th></tr>';
+    var html = "";
+    dev.rows.forEach(function (d, i) {
+      var r = rows[i];
+      var devCell, deltaCell;
+      if (!hasTotal) {
+        devCell = '<td data-l="偏离" class="rd-zero">—</td>';
+        deltaCell = '<td data-l="应补/应减" class="rd-zero">—</td>';
+      } else {
+        var devTxt, devCls;
+        if (Math.abs(d.deviation) < 0.05) { devTxt = "0.0pp"; devCls = "rd-zero"; }
+        else { devTxt = (d.deviation > 0 ? "+" : "") + d.deviation.toFixed(1) + "pp"; devCls = d.deviation > 0 ? "rd-pos" : "rd-neg"; }
+        devCell = '<td data-l="偏离" class="' + devCls + '">' + devTxt + '</td>';
+        var deltaTxt, deltaCls;
+        if (Math.abs(d.delta) < 0.005) { deltaTxt = "—"; deltaCls = "rd-zero"; }
+        else { deltaTxt = (d.delta > 0 ? "补 " : "减 ") + sym() + Math.abs(d.delta).toFixed(2); deltaCls = d.delta > 0 ? "rd-pos" : "rd-neg"; }
+        deltaCell = '<td data-l="应补/应减" class="' + deltaCls + '">' + deltaTxt + '</td>';
+      }
+      var warn = hasTotal && d.warn ? " rebal-warn" : "";
+      html += '<tr class="' + warn + '">' +
+        '<td class="rc-cell" data-l="标的"><span class="rc">' + esc(r.code) + '</span> <span class="rn">' + esc(r.name) + '</span></td>' +
+        '<td class="rw" data-l="目标权重">' + r.weight + '%</td>' +
+        '<td data-l="当前金额"><input class="rhold" type="number" min="0" step="any" inputmode="decimal" data-code="' + esc(r.code) + '" value="' + esc(state.holdings[r.code] || "") + '" placeholder="0"></td>' +
+        '<td data-l="当前占比">' + (hasTotal ? d.currentPct.toFixed(1) + '%' : "—") + '</td>' +
+        devCell + deltaCell +
+        '</tr>';
+    });
+    els.body.innerHTML = html;
+    els.foot.innerHTML = hasTotal
+      ? '<tr><td>合计</td><td class="rw">100%</td><td>' + sym() + dev.total.toFixed(2) + '</td><td>100.0%</td><td colspan="2"></td></tr>'
+      : '<tr><td colspan="6" class="rebal-empty">请在「当前金额」列输入各标的持仓金额，输入后自动计算占比、偏离与应补/应减</td></tr>';
+  }
+
+  function buildMemo() {
+    var rows = marketRows();
+    var memo = R.buildMemo({ mode: state.mode, market: state.market, tier: state.tier, budget: state.budget, holdings: state.holdings, meta: A.meta, rows: rows });
+    if (memo == null) {
+      if (state.mode === "build") setStatus("请先输入有效预算金额");
+      else setStatus("请先输入至少一笔持仓金额");
+      return null;
+    }
+    return memo;
+  }
+
+  function copyMemo() {
+    var memo = buildMemo();
+    if (memo == null) return;
+    function done() { setStatus("已复制 Markdown 调仓备忘"); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = memo; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { setStatus("复制失败，请手动复制"); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(memo).then(done, fallback);
+    } else { fallback(); }
+  }
+
+  function exportJSON() {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "asset-library-rebalance.json";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 0);
+    setStatus("已导出当前输入为 JSON");
+  }
+
+  function importJSON(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var obj = JSON.parse(reader.result);
+        if (obj && typeof obj === "object") {
+          if (obj.mode === "build" || obj.mode === "rebalance") state.mode = obj.mode;
+          if (obj.market === "A" || obj.market === "US") state.market = obj.market;
+          if (["c", "y", "a"].indexOf(obj.tier) >= 0) state.tier = obj.tier;
+          if (typeof obj.budget === "string" || typeof obj.budget === "number") state.budget = String(obj.budget);
+          if (obj.holdings && typeof obj.holdings === "object") state.holdings = obj.holdings;
+        }
+        render(); setStatus("已导入 JSON");
+      } catch (e) { setStatus("导入失败：文件格式不正确"); }
+    };
+    reader.readAsText(file);
+  }
+
+  function clearAll() {
+    if (!confirm("确定清空计算器全部输入吗？仅清除本机浏览器保存，不影响静态站点数据。")) return;
+    state = { mode: "build", market: "A", tier: "y", budget: "", holdings: {} };
+    try { localStorage.removeItem(STORE_KEY); } catch (e) { }
+    render(); setStatus("已清空");
+  }
+
+  // 事件绑定
+  els.mode.addEventListener("click", function (e) {
+    var t = e.target.closest(".tab"); if (!t) return;
+    state.mode = t.dataset.mode; render();
+  });
+  els.market.addEventListener("change", function () { state.market = els.market.value; render(); });
+  els.tier.addEventListener("change", function () { state.tier = els.tier.value; render(); });
+  els.budget.addEventListener("input", function () { state.budget = els.budget.value; renderBuild(marketRows()); saveState(); });
+  els.body.addEventListener("input", function (e) {
+    var inp = e.target.closest("input.rhold"); if (!inp) return;
+    state.holdings[inp.dataset.code] = inp.value; saveState();
+    renderRebalance(marketRows());
+    var refocus = els.body.querySelector('input[data-code="' + inp.dataset.code + '"]');
+    if (refocus) { refocus.focus(); var l = refocus.value.length; try { refocus.setSelectionRange(l, l); } catch (e2) { } }
+  });
+  els.copy.addEventListener("click", copyMemo);
+  els.exportBtn.addEventListener("click", exportJSON);
+  els.importBtn.addEventListener("click", function () { els.file.click(); });
+  els.file.addEventListener("change", function () { importJSON(els.file.files && els.file.files[0]); els.file.value = ""; });
+  els.clear.addEventListener("click", clearAll);
+
+  try { loadState(); render(); } catch (e) { console.error("rebalance", e); }
+})();
+</script>
+
 <script src="./market-board.js"></script>
 </body>
 </html>
