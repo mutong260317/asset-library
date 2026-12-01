@@ -138,13 +138,17 @@ def fetch_product_candles(assets, now, days=10):
     method = "quote.history_candlesticks_by_date"
     results = _read_rpc(method, requests)
     missing = [i for i, result in enumerate(results) if not result]
-    # A large batch can hit the provider's rolling request limit. Preserve the
-    # successes and retry only the failed requests once after the window clears.
-    if missing and len(results) > 25:
+    # A large batch can hit the provider's rolling request limit (e.g. 20/30s
+    # across 41 products). Preserve successes and retry remaining failures up to
+    # two rounds after the rolling window clears.
+    for _ in range(2):
+        if not missing or len(results) <= 25:
+            break
         time.sleep(31)
         retry = _read_rpc(method, [requests[i] for i in missing])
         for i, result in zip(missing, retry):
             results[i] = result
+        missing = [i for i, result in enumerate(results) if not result]
     return results
 
 

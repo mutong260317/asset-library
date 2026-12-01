@@ -99,6 +99,21 @@ class QuoteChecks(unittest.TestCase):
         self.assertEqual(read.call_args_list[1].args[1][0]["adjust_type"], "none")
         sleep.assert_called_once()
 
+    @patch("longbridge_source.time.sleep")
+    @patch("longbridge_source._read_rpc")
+    def test_large_daily_batch_retries_up_to_two_rounds(self, read, sleep):
+        assets = [{"c": f"ETF{i}", "m": "US"} for i in range(41)]
+        read.side_effect = [
+            [["ok"]] * 20 + [None] * 21,
+            [["ok"]] * 20 + [None],
+            [["recovered_last"]],
+        ]
+        now = dt.datetime.fromisoformat("2026-12-01T12:00:00+00:00")
+        results = fetch_product_candles(assets, now)
+        self.assertEqual(results[-1], ["recovered_last"])
+        self.assertEqual([len(c.args[1]) for c in read.call_args_list], [41, 21, 1])
+        self.assertEqual(sleep.call_count, 2)
+
 
 class FeishuChecks(unittest.TestCase):
     def test_persisted_uuid_and_text_reused_and_delivery_needs_id(self):

@@ -1,5 +1,12 @@
 # HANDOFF.md — 当前交接
 
+## 2026-12-01 合并 PR #10 后行情刷新（A 股 2026-12-01 / 美股 2026-11-30）与批重试加固
+
+- 背景：合入 PR #10（`2fa5286`，数据源韧性与分析图表）后，线上实时发布门禁要求刷新至最新已完成交易日；实测 41 只产品走 Longbridge 单批超过 20/30s 限流窗口时，单轮重试偶发遗留 1-2 只缺失。
+- 代码加固：`scripts/longbridge_source.py` 的 `fetch_product_candles` 将大批量缺失重试上限由 1 轮扩至 2 轮（覆盖 41 只资产 20+20+1），补充回归单测 `test_large_daily_batch_retries_up_to_two_rounds`。
+- 数据更新：在 `LONGBRIDGE_REGION=cn` 下执行 `refresh_market.py --provider longbridge --accept-source-change --apply`，41/41 产品与 9/9 宽基全部刷新至最新收盘（美股 `QQQ`/`SPY`/`DIA`/`IWM` 均为 `2026-11-30` 且经 `reviewed_bars.json` 直接回归 `Longbridge`；A 股 `SH000001`/`SH000300`/`SH000510`/`SZ399006` 为 `2026-12-01` 走 `Longbridge`，`SH000688` 为 `2026-12-01` 走 `腾讯证券`）；生成快照 `snapshots/prices/2026-12-01T193835.json`；`pending alerts=0`。
+- 边界与验证：研究日期（`2026-11-27`）、目标权重（各 100%）与所有研究结论零改动；本地全量校验通过（`node validate.js`、`--site-release`、`--publish` 均 0 errors/0 warnings，Node 29/29、Python 43/43）。
+
 ## 2026-12-01 数据源韧性与分析图表
 
 - 基线为远程 `main` 的 `c2784ef`，审查分支为 `feat/data-resilience-and-analytics-ui`。`data.js` 仅新增周报分位可信度元数据，研究日期、41 只产品的收盘价、权重、decision、研究评分和原始快照均保留原值。
