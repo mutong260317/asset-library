@@ -117,19 +117,34 @@ def run():
                 assert page.locator('#ddBox .dd-card').count()==9
                 assert page.locator('#ddBox .dd-quarantined').count()==0
                 assert page.locator('#ddBox .dd-ladder').count()==9
+                assert page.locator('#ddComparisonRows button').count()==9
+                page.locator('#ddComparisonRows [data-code="SPY"]').focus()
+                page.keyboard.press('Enter')
+                spy_date = page.evaluate("window.DRAWDOWN.indices.find(x => x.code === 'SPY').asOf")
+                assert spy_date in page.locator('#ddComparisonDetail').inner_text()
+                assert '50%' in page.locator('#ddComparisonDetail').inner_text()
+                assert page.locator('#ddComparisonRows [data-code="SPY"]').get_attribute('aria-pressed')=='true'
+                page.locator('#ddComparison').screenshot(path=str(OUT/f'drawdown-chart-{width}.png'))
                 assert page.evaluate("getComputedStyle(document.getElementById('releaseNotice')).display")=='none'
                 assert page.evaluate('window.RELEASE_POLICY.drawdownAnalysisEnabled') is True
                 assert page.evaluate('window.RELEASE_POLICY.drawdownAlertsEnabled') is False
                 page.locator('#ddTabs [data-m="US"]').click()
                 assert page.locator('#ddBox .dd-card').count()==4
+                assert page.locator('#ddComparisonRows button').count()==4
                 page.locator('#ddTabs [data-m="A"]').click()
                 assert page.locator('#ddBox .dd-card').count()==5
+                assert page.locator('#ddComparisonRows button').count()==5
                 assert '每天15:40' not in page.locator('#ddMeta').inner_text()
                 page.screenshot(path=str(OUT/f'drawdown-{width}.png'),full_page=True)
                 page.locator('#topnav [data-view="assets"]').click()
                 page.locator('#q').fill('SOXX')
                 page.wait_for_timeout(250)
                 assert page.locator('tbody tr[data-c="SOXX"]').count()==1
+                assert page.locator('#tbody .percentile-warning').is_visible()
+                page.locator('tbody tr[data-c="SOXX"]').click()
+                assert '未复权价格分位 0.4%' in page.locator('#detail').inner_text()
+                assert '拆股失真·勿作低估解读' in page.locator('#detail').inner_text()
+                page.keyboard.press('Escape')
                 page.locator('#q').fill('')
                 page.locator('#fMarket').select_option('US')
                 assert '17' in page.locator('#rowCount').inner_text()
@@ -157,6 +172,19 @@ def run():
                 page.reload(wait_until='networkidle')
                 assert page.locator('#checklist input').first.is_checked()
                 page.locator('#topnav [data-view="archive"]').click()
+                assert page.locator('#timelineLegend li').count()==2
+                assert '完整快照' in page.locator('#timelineReadout').inner_text()
+                week40 = page.locator('#timelineWeek option').filter(has_text='2026-W40').get_attribute('value')
+                page.locator('#timelineWeek').select_option(week40)
+                assert '研究调整记录' in page.locator('#timelineReadout').inner_text()
+                assert '周期位置 68 / 100' in page.locator('#timelineReadout').inner_text()
+                page.locator('#timelineCategory').select_option('行业')
+                assert page.locator('#timelineLegend li').count()==4
+                page.locator('#timelineWeek').select_option(label='2026-11-27 · 2026-W48')
+                page.locator('#timelineMetric').select_option('1')
+                assert 'SOXX' in page.locator('#timelineReadout').inner_text()
+                assert page.locator('#timelineReadout .percentile-warning').count()>=1
+                page.locator('#researchTimeline').screenshot(path=str(OUT/f'timeline-{width}.png'))
                 reports=sorted((p.stem for p in (ROOT/'reports').glob('*.md') if re.fullmatch(r'\d{4}-W\d{2}',p.stem)),reverse=True)
                 assert page.locator('#reportCatalog a').count() == len(reports)
                 assert reports[0] in page.locator('#reportCatalog a').first.inner_text()
@@ -220,6 +248,17 @@ def run():
             page.close()
 
             page = context.new_page()
+            page.route('**/release-policy.js', lambda route: route.fulfill(
+                content_type='application/javascript',
+                body='window.RELEASE_POLICY = {mode:"snapshot",drawdownAnalysisEnabled:false,drawdownAlertsEnabled:false};'))
+            page.goto(url + '#drawdown', wait_until='networkidle')
+            assert page.locator('#ddBox .dd-quarantined').count() == 9
+            assert not page.locator('#ddComparison').is_visible()
+            assert page.locator('#ddComparisonRows button').count() == 0
+            results.append({'snapshotDrawdown': 'comparison and values quarantined'})
+            page.close()
+
+            page = context.new_page()
             page.route('**/data.js', lambda route: route.fulfill(
                 content_type='application/javascript',
                 body=(ROOT / 'data.js').read_text(encoding='utf-8') + '''
@@ -279,6 +318,9 @@ def run():
             page.locator('#marketSearch').fill('NO_SUCH_PRODUCT_123')
             assert row.inner_text() == '没有匹配资产'
             assert row.locator('td').get_attribute('colspan') == '3'
+            page.locator('#topnav [data-view="archive"]').click()
+            assert page.locator('#timelineLegend li').count() == 2
+            assert page.locator('#timelinePlot svg').is_visible()
             results.append({'publicMode':'close-only table, source, snapshot age, mobile search, no private quote requests'})
             browser.close()
             (OUT/'smoke.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')

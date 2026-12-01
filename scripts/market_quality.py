@@ -41,8 +41,19 @@ def last_closed_session(market, now=None):
     return closed.index[-1].date().isoformat()
 
 
+def positive_ohlc(values):
+    return len(values) == 4 and all(type(v) in (int, float) and math.isfinite(v) and v > 0
+                                    for v in values)
+
+
+def consistent_ohlc(values):
+    o, c, h, low = values
+    return low <= min(o, c) <= max(o, c) <= h
+
+
 def checked_rows(rows, market, now=None, start=None, minimum_rows=200,
-                 max_daily_move=MAX_DAILY_MOVE, approved_moves=None, split_ratios=None):
+                 max_daily_move=MAX_DAILY_MOVE, approved_moves=None, split_ratios=None,
+                 reviewed_bars=None):
     """Only completed sessions, exactly latest closed session, no holes/NaNs/jumps."""
     cal, now = schedule(market, now)
     if not 1 <= minimum_rows <= 2000 or not 0 < max_daily_move < 1:
@@ -54,7 +65,7 @@ def checked_rows(rows, market, now=None, start=None, minimum_rows=200,
     # Filtering stage: only date/order/calendar/close checks; numeric bar checks
     # run after the window is truncated so a bad bar outside the <=2000-session
     # window cannot block an in-window release.
-    collected, seen = [], set()
+    collected = []
     previous_date = None
     for row in rows:
         if len(row) != 5:
@@ -78,7 +89,6 @@ def checked_rows(rows, market, now=None, start=None, minimum_rows=200,
         # timestamp's offset as the system offset; normalize before comparing.
         if cal.session_close(day).tz_convert("UTC").to_pydatetime() + SETTLE_DELAY > now:
             continue
-        seen.add(day)
         collected.append(tuple(row))
     if not collected or collected[-1][0] != latest:
         raise ValueError(f"stale data: expected {latest}, got {collected[-1][0] if collected else None}")
@@ -88,15 +98,26 @@ def checked_rows(rows, market, now=None, start=None, minimum_rows=200,
     expected_sessions = [d.date().isoformat() for d in cal.sessions_in_range(out[0][0], latest)]
     if [r[0] for r in out] != expected_sessions:
         raise ValueError("missing trading sessions in analysis window")
-    for row in out:
+    repairs = []
+    for i, row in enumerate(out):
         day = row[0]
         values = row[1:]
-        if any(isinstance(v, bool) or not isinstance(v, (int, float)) or
-               not math.isfinite(v) or v <= 0 for v in values):
+        if not positive_ohlc(values):
             raise ValueError(f"invalid OHLC: {day}")
-        o, c, h, low = values
-        if not low <= min(o, c) <= max(o, c) <= h:
+        if consistent_ohlc(values):
+            continue
+        review = (reviewed_bars or {}).get(day)
+        if (not review or values != tuple(review["original"]) or
+                review["reviewedAt"] > now.date().isoformat()):
             raise ValueError(f"inconsistent OHLC: {day}")
+        # The release close always comes directly from the source.
+        if day == latest:
+            raise ValueError(f"cannot repair the latest session: {day}")
+        replacement = tuple(review["replacement"])
+        if not positive_ohlc(replacement) or not consistent_ohlc(replacement) or replacement[1] != values[1]:
+            raise ValueError(f"invalid reviewed OHLC replacement: {day}")
+        out[i] = (day, *replacement)
+        repairs.append({"id": review["id"], "date": day, "original": values, "replacement": replacement})
     approved = approved_moves or {}
     approved_jumps = []
     for prev, cur in zip(out, out[1:]):
@@ -113,5 +134,5 @@ def checked_rows(rows, market, now=None, start=None, minimum_rows=200,
                  "calendar": cal.name, "settlementDelayMinutes": 20,
                  "observedAt": now.isoformat(), "rows": len(out),
                  "start": out[0][0], "end": out[-1][0],
-                 "approvedJumps": approved_jumps,
+                 "approvedJumps": approved_jumps, "reviewedBars": repairs,
                  "reviewedSplits": [r[0] for r in out[1:] if r[0] in (split_ratios or {})]}

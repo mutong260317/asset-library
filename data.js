@@ -33,6 +33,12 @@ var ASSETS = {
     d: "2026-11-20",
     t: "第48周估值周报"
   },
+  // 周报的 5 年价格分位与 signal.val 研究评分分别记录。
+  pricePercentileQuality: {
+    SOXX: { status: "split_distorted", years: 5, basis: "unadjusted", asOf: "2026-11-27", reportedValue: 0.4, evidence: "reports/2026-W48.md" },
+    MTUM: { status: "split_distorted", years: 5, basis: "unadjusted", asOf: "2026-11-27", reportedValue: 0.4, evidence: "reports/2026-W48.md" },
+    VGT: { status: "split_distorted", years: 5, basis: "unadjusted", asOf: "2026-11-27", reportedValue: 1.2, evidence: "reports/2026-W48.md" }
+  },
   checklist: [
     "先看周期位置：当前资产处于康波/行业周期的哪个阶段？不抢跑、不接飞刀",
     "再核估值分位：<30 低估可布局，30-60 中性，>80 高估需谨慎",

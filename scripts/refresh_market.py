@@ -27,7 +27,7 @@ def refresh(root=ROOT, provider='longbridge', accept_source_change=False, apply=
         (stage / 'scripts').mkdir()
         for script in (root / 'scripts').glob('*.py'):
             shutil.copyfile(script, stage / 'scripts' / script.name)
-        for name in ('level_state.json', 'reviewed_jumps.json', 'reviewed_splits.json'):
+        for name in ('level_state.json', 'reviewed_jumps.json', 'reviewed_splits.json', 'reviewed_bars.json'):
             shutil.copyfile(root / 'scripts' / name, stage / 'scripts' / name)
     env = {**os.environ, 'ASSET_PYTHON': sys.executable, 'PYTHONIOENCODING': 'utf-8'}
     receipt = {'startedAt': now.isoformat(), 'provider': provider, 'applied': False,

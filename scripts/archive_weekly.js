@@ -6,8 +6,36 @@ const {validateAssets}=require('../validate.js');
 function indexReports(root=path.resolve(__dirname,'..')){
   const dir=path.join(root,'reports');
   const reports=fs.readdirSync(dir).filter(file=>/^\d{4}-W\d{2}\.md$/.test(file)).sort().reverse();
-  fs.writeFileSync(path.join(dir,'catalog.js'),'/* Generated from the actual weekly report files. */\nwindow.RESEARCH_REPORTS = '+JSON.stringify(reports,null,2)+';\n');
+  const snapshots=timelineSnapshots(root);
+  const text='/* 由 scripts/archive_weekly.js 从周报及研究快照生成。 */\n' +
+    'window.RESEARCH_REPORTS = '+JSON.stringify(reports,null,2)+';\n' +
+    'window.RESEARCH_TIMELINE = [\n'+snapshots.map(entry=>'  '+JSON.stringify(entry)).join(',\n')+'\n];\n';
+  fs.writeFileSync(path.join(dir,'catalog.js'),text);
   return reports;
+}
+
+function timelineSnapshots(root) {
+  const dir=path.join(root,'snapshots','research');
+  const weeks=new Map();
+  for(const file of fs.readdirSync(dir).sort()) {
+    const match=/^(\d{4}-W\d{2})(?:-r([1-9]\d*))?\.json$/.exec(file);
+    if(!match) continue;
+    const [,week,revision='0']=match;
+    if(weeks.has(week)&&weeks.get(week).revision>=Number(revision)) continue;
+    weeks.set(week,{file,revision:Number(revision)});
+  }
+  return [...weeks].sort(([a],[b])=>a.localeCompare(b)).map(([week,{file}])=>{
+    const snapshot=JSON.parse(fs.readFileSync(path.join(dir,file),'utf8'));
+    if(snapshot.researchAsOf?.slice(0,4)!==week.slice(0,4)||snapshot.week!==week.slice(5)||
+        !/^\d{4}-\d{2}-\d{2}$/.test(snapshot.researchAsOf)||!Array.isArray(snapshot.assets)) {
+      throw Error('Invalid timeline research snapshot: '+file);
+    }
+    return {week,asOf:snapshot.researchAsOf,file,assets:Object.fromEntries(snapshot.assets.map(asset=>{
+      const {cyc,val}=asset.signal;
+      if(![cyc,val].every(v=>Number.isFinite(v)&&v>=0&&v<=100)) throw Error('Invalid score: '+file+' '+asset.c);
+      return [asset.c,[cyc,val]];
+    }))};
+  });
 }
 function archive(root=path.resolve(__dirname,'..'),revision=''){
   if(revision&&!/^r[1-9]\d*$/.test(revision))throw Error('Invalid explicit revision label');
@@ -30,4 +58,15 @@ function archive(root=path.resolve(__dirname,'..'),revision=''){
   fs.writeFileSync(file,text,{flag:'wx'});return {file,hash,assets:A.assets.length,unchanged:false};
 }
 module.exports={archive,indexReports};
-if(require.main===module){try{const i=process.argv.indexOf('--revision');const snapshot=archive(undefined,i<0?'':process.argv[i+1]);indexReports();console.log(JSON.stringify(snapshot));}catch(e){console.error(e.message);process.exitCode=1;}}
+if(require.main===module){
+  try {
+    if(process.argv.includes('--index-only')) {
+      indexReports();
+    } else {
+      const i=process.argv.indexOf('--revision');
+      const snapshot=archive(undefined,i<0?'':process.argv[i+1]);
+      indexReports();
+      console.log(JSON.stringify(snapshot));
+    }
+  } catch(e) { console.error(e.message);process.exitCode=1; }
+}

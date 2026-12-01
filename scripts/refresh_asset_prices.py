@@ -13,7 +13,8 @@ from longbridge_source import (configure_snapshot, fetch_longbridge, fetch_produ
                                product_symbol, rows_from_candles)
 from market_quality import checked_rows,utc_now,last_closed_session
 from refresh_store import atomic_text,refresh_lock
-from fetch_drawdown import load_reviewed_jumps
+from fetch_drawdown import fetch_us_akshare, load_reviewed_jumps
+from reviewed_bars import load_reviewed_bars
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -34,16 +35,27 @@ def _product_df_to_rows(df):
     return out
 
 
-def fetch_price_rows(code,market,symbol,now,limit,provider,split_ratios=None,approved_moves=None):
+def fetch_product_akshare(code, market):
+    if market == "US":
+        return fetch_us_akshare(code)
+    import akshare as ak
+    symbol = ("sh" if code.startswith("5") else "sz") + code
+    return _product_df_to_rows(ak.fund_etf_hist_sina(symbol=symbol))
+
+
+def load_split_ratios(root=ROOT):
+    payload = json.loads((root / "scripts/reviewed_splits.json").read_text(encoding="utf-8"))
+    by_code = {}
+    for action in payload["entries"]:
+        by_code.setdefault(action["code"], {})[action["date"]] = action["newSharesPerOldShare"]
+    return by_code
+
+
+def fetch_price_rows(code,market,symbol,now,limit,provider,split_ratios=None,approved_moves=None,
+                     reviewed_bars=None):
     """Return checked close rows for the selected provider."""
     if provider=="akshare":
-        import akshare as ak
-        if market=="US":
-            df=ak.stock_us_hist_sina(symbol=code,adjust="")
-        else:
-            sina_symbol=("sh" if code.startswith("5") else "sz")+code
-            df=ak.fund_etf_hist_sina(symbol=sina_symbol)
-        all_rows=_product_df_to_rows(df)
+        all_rows=fetch_product_akshare(code, market)
         # Match the Longbridge recent window (last ~10 calendar days) so historical
         # splits, source gaps and old OHLC quirks cannot quarantine a current close.
         cutoff=(now.date()-dt.timedelta(days=10)).isoformat()
@@ -51,7 +63,7 @@ def fetch_price_rows(code,market,symbol,now,limit,provider,split_ratios=None,app
     else:
         raw=fetch_longbridge(symbol,market,now,recent=True)
     return checked_rows(raw,market,now,minimum_rows=1,max_daily_move=limit,
-                        split_ratios=split_ratios,approved_moves=approved_moves)
+                        split_ratios=split_ratios,approved_moves=approved_moves,reviewed_bars=reviewed_bars)
 
 
 def refresh(root=ROOT, input_file=None, provider="longbridge", require_complete=False):
@@ -63,11 +75,9 @@ def refresh(root=ROOT, input_file=None, provider="longbridge", require_complete=
             raise ValueError('Recover pending drawdown transaction before price refresh')
         A=asset_data(root);now=utc_now();prices=[];original=(root/'data.js').read_text(encoding='utf-8')
         source_name='Longbridge' if provider=='longbridge' else 'AkShare(新浪)'
-        actions=json.loads((root/'scripts/reviewed_splits.json').read_text(encoding='utf-8'))
-        splits={}
-        for action in actions['entries']:
-            splits.setdefault(action['code'],{})[action['date']]=action['newSharesPerOldShare']
+        splits=load_split_ratios(root)
         reviewed=load_reviewed_jumps()
+        reviewed_bars=load_reviewed_bars()
         candles = fetch_product_candles(A['assets'], now) if provider == 'longbridge' and not input_file else [None] * len(A['assets'])
         for asset, bars in zip(A['assets'], candles):
             code=asset['c'];market=asset['m']
@@ -79,13 +89,15 @@ def refresh(root=ROOT, input_file=None, provider="longbridge", require_complete=
                 # Leveraged ETF day moves require a different quarantine policy;
                 # this is an engineering guard, not an investment risk limit.
                 limit=.60 if asset['cat']=='杠杆' else .15
+                repairs=reviewed_bars.get((item['symbol'],source_name,item['basis']))
                 if provider == 'longbridge' and not input_file:
-                    rows,quality=checked_rows(rows_from_candles(bars, market), market, now, minimum_rows=1, max_daily_move=limit,split_ratios=splits.get(code),approved_moves=approved)
+                    rows,quality=checked_rows(rows_from_candles(bars, market), market, now, minimum_rows=1, max_daily_move=limit,split_ratios=splits.get(code),approved_moves=approved,reviewed_bars=repairs)
                 else:
-                    rows,quality=fetch_price_rows(code,market,symbol,now,limit,provider,split_ratios=splits.get(code),approved_moves=approved)
+                    rows,quality=fetch_price_rows(code,market,symbol,now,limit,provider,split_ratios=splits.get(code),approved_moves=approved,reviewed_bars=repairs)
                 item.update(value=rows[-1][2],asOf=rows[-1][0],source=source_name,status='checked')
                 item['dailyMoveReviewLimit']=limit
                 if quality.get('reviewedSplits'):item['reviewedSplits']=quality['reviewedSplits']
+                if quality.get('reviewedBars'):item['reviewedBars']=quality['reviewedBars']
             except Exception as error:item['reason']=str(error)
             prices.append(item)
         final_now=utc_now()

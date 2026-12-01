@@ -15,6 +15,7 @@ import market_quality as q
 import refresh_store as store
 import longbridge_source as lb
 import fetch_drawdown as fetch
+from reviewed_bars import FILE as REVIEWED_BARS, load_reviewed_bars
 NOW=dt.datetime(2026,10,30,15,0,tzinfo=dt.timezone.utc)
 
 def bars():
@@ -121,6 +122,45 @@ class CalendarChecks(unittest.TestCase):
         self.assertEqual(loaded['SH000688']['2026-11-27'],0.1507)
         self.assertEqual(loaded['588000']['2026-11-27'],0.1736)
         self.assertEqual(loaded['SMH']['2026-11-23'],0.1503)
+
+    def test_reviewed_spy_bar_is_exact_historical_and_source_scoped(self):
+        now = dt.datetime.fromisoformat('2026-12-01T05:00:00+00:00')
+        review = load_reviewed_bars()[('SPY.US', 'Longbridge', 'qfq')]['2020-11-18']
+        cal, _ = q.schedule('US', now)
+        rows = [(day.date().isoformat(), 360, 359, 361, 358)
+                for day in cal.sessions_in_range('2019-01-01', '2026-11-30')]
+        index = next(i for i, row in enumerate(rows) if row[0] == review['date'])
+        rows[index] = (review['date'], *review['original'])
+        with patch.object(fetch, 'fetch_longbridge', return_value=rows):
+            clean, source, basis, quality = fetch.fetch_daily('SPY', 'US', now)
+        self.assertEqual((source, basis), ('Longbridge', 'qfq'))
+        self.assertEqual(next(row for row in clean if row[0] == review['date']),
+                         (review['date'], *review['replacement']))
+        self.assertEqual(quality['reviewedBars'][0]['id'], review['id'])
+        self.assertEqual(rows[index], (review['date'], *review['original']))
+        for changes in ({}, {review['date']: review}):
+            different = rows.copy()
+            different[index] = (review['date'], 360.92, *review['original'][1:])
+            with self.assertRaisesRegex(ValueError, 'inconsistent OHLC'):
+                q.checked_rows(different, 'US', now, reviewed_bars=changes)
+        with patch.object(fetch, 'fetch_longbridge', side_effect=ValueError('offline')), \
+                patch.object(fetch, 'fetch_us_yahoo', return_value=rows), \
+                patch.object(fetch, 'fetch_us_akshare', return_value=rows):
+            with self.assertRaisesRegex(ValueError, 'inconsistent OHLC'):
+                fetch.fetch_daily('SPY', 'US', now)
+        latest = rows[-1][0]
+        rows[-1] = (latest, *review['original'])
+        with self.assertRaisesRegex(ValueError, 'cannot repair the latest'):
+            q.checked_rows(rows, 'US', now, reviewed_bars={review['date']: review, latest: review})
+
+    def test_reviewed_bars_requires_two_corroborating_sources(self):
+        config = json.loads(REVIEWED_BARS.read_text(encoding='utf-8'))
+        config['entries'][0]['observations'].pop()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'review.json'
+            path.write_text(json.dumps(config), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'missing independent OHLC corroboration'):
+                load_reviewed_bars(path)
     def test_product_refresh_forwards_approved_jumps(self):
         import refresh_asset_prices as rap
         sent={}

@@ -9,8 +9,9 @@ import argparse
 from pathlib import Path
 from market_quality import checked_rows, utc_now
 from refresh_store import refresh_lock, recover, load_baseline, build_pipeline, publish_local, acknowledge, file_versions
-from longbridge_source import fetch_longbridge, configure_snapshot
+from longbridge_source import canonical_symbol, fetch_longbridge, configure_snapshot
 from release_policy import alerts_enabled
+from reviewed_bars import load_reviewed_bars
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 RETRIES = 3
@@ -85,7 +86,7 @@ def fetch_us_yahoo(symbol):
 
 def fetch_a_tencent(symbol):
     """腾讯 fqkline，返回 list[(date, open, close, high, low)]"""
-    url = f"http://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={symbol},day,2018-01-01,,2000,qfq"
+    url = f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={symbol},day,2018-01-01,,2000,qfq"
     j = http_get(url).json()
     p = j["data"][symbol]
     rows = p.get("day") or p.get("qfqday") or []
@@ -102,13 +103,15 @@ def fetch_us_akshare(symbol):
     前复权因子会在除权日跳变，可能夸大正常单日跌幅并误报，故用未复权。
     """
     import akshare as ak
-    return _df_to_rows(ak.stock_us_hist_sina(symbol=symbol, adjust=""))
+    fetch = getattr(ak, "stock_us_hist_sina", None) or ak.stock_us_daily
+    return _df_to_rows(fetch(symbol=symbol, adjust=""))
 
 
 def fetch_a_akshare(symbol):
     """AkShare 新浪A股指数日K，返回 list[(date, open, close, high, low)]"""
     import akshare as ak
-    return _df_to_rows(ak.index_zh_daily_sina(symbol=symbol))
+    fetch = getattr(ak, "index_zh_daily_sina", None) or ak.stock_zh_index_daily
+    return _df_to_rows(fetch(symbol=symbol))
 
 
 def load_reviewed_jumps(path=REVIEWED_JUMPS_FILE):
@@ -131,11 +134,12 @@ def fetch_daily(symbol, market, now=None, start=None, approved_moves=None):
                    (fetch_a_tencent, "腾讯证券", "index"),
                    (fetch_a_akshare, "AkShare(新浪)", "index")])
     failures = []
+    reviews = load_reviewed_bars()
     for fetcher, source, basis in candidates:
         try:
             raw = fetcher(symbol, market, now) if source == "Longbridge" else fetcher(symbol)
-            rows, quality = checked_rows(raw, market, now, start,
-                                         approved_moves=approved_moves)
+            rows, quality = checked_rows(raw, market, now, start, approved_moves=approved_moves,
+                                         reviewed_bars=reviews.get((canonical_symbol(symbol, market), source, basis)))
             return rows, source, basis, quality
         except Exception as error:
             failures.append(f"{source}: {error}")
@@ -233,10 +237,8 @@ def analyze(code, name, market, symbol, ccy, ath_start, now=None, previous=None,
         # checked_rows already checks each adjacent session, including reviewed
         # extremes. A move accumulated over several missed runs is not a daily jump.
     dates = [r[0] for r in rows]
-    opens = [r[1] for r in rows]
     closes = [r[2] for r in rows]
     highs = [r[3] for r in rows]
-    lows = [r[4] for r in rows]
 
     price = round(closes[-1], 2)
     as_of = dates[-1]

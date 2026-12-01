@@ -66,7 +66,9 @@ Portfolio Decision（决策）：w{c,y,a} 三档权重 / action / buyZone / trim
 
 - **产品收盘价**：优先长桥只读日线，按相同基金/ETF代码、未复权价格保存。priceAsOf 是收盘所属交易日；meta.marketUpdated 是观测时间。不能用底层指数点位替代基金价。
 - **宽基回撤**：优先长桥，备用链路保留 Yahoo / 腾讯 / AkShare。所有提供商必须经过同一交易日历、OHLC、完整性、异常和来源切换闸门；逐标的显示收盘日与高点窗口。是否可发布以本次严格校验为准。
+- **历史单根修复**：`scripts/reviewed_bars.json` 按代码、提供商、复权口径、日期和原 O/C/H/L 精确匹配。修复需两家独立参考源的相同结果，保留原始记录、复核日期、原因和证据。最新交易日及所有修复前后的收盘价保持原始值；其他异常继续按正常规则隔离。
 - **研究估值/周期**：旧研究曾引用豆包金融搜索、中证、理杏仁、发行商和宏观资料；来源文字不等于已连接相应 API，也不代表所有分位已独立复算。研究评分含主观推演，不能当成实时行情。
+- **价格分位可信度**：`data.js.pricePercentileQuality` 保存拆股影响到的未复权价格分位及周报依据。资产总表和档案显示提示，原研究评分与目标配置沿用存档值。
 - **高点口径**：peak 为最多 2000 交易日可用窗口的盘中高点；实际覆盖范围必须展示。historicalATH 未核验则为 null。回撤标签仅描述深度，不直接定义投资机会。
 - **溢价与组合指标**：未知溢价为 null；旧非零溢价仍需对 NAV/市价同一时点核验。目标年化、目标回撤没有模型验证时只是情景假设。
 
@@ -91,13 +93,20 @@ Windows 虚拟环境可用 `.venv\Scripts\python`；发布闸门可用环境变�
 python scripts/refresh_asset_prices.py                 # 只更新41产品价格；不改变研究判断
 python scripts/fetch_drawdown.py                       # 9标的完整合格后才更新数据和状态
 python scripts/fetch_drawdown.py --accept-source-change # 仅在已经复核口径差异后使用
+python scripts/audit_sources.py                        # 三源只读体检，默认输出 Markdown
+python scripts/audit_sources.py --symbol SPY.US 510300.SH --output source-audit.md
 node scripts/archive_weekly.js                        # 完整周研究归档；不覆盖旧研究
 node scripts/archive_weekly.js --revision r2          # 同周研究确有修订时显式另存
+node scripts/archive_weekly.js --index-only            # 从现有归档重建周报目录与时间轴
 ```
 
 已登录 CLI 的长桥行情可直接复用。若只读连接器可用而本机 CLI 不通，可把新鲜数据导出为
 `{provider:"Longbridge", observedAt:"UTC ISO timestamp", symbols:{"QQQ.US":[[timestamp,open,close,high,low], ...]}}`
 或同字段对象数组，传 `--longbridge-input <本地JSON>`。导出不含凭证，六小时有效；跨过新的收盘时点必须重取，不能把旧盘中缓存改称收盘。
+
+长桥默认走 `global`。连接重置和超时会尝试 `cn`，并在同路由最多退避重试一次。鉴权、权限和格式错误直接报出分类。体检按已完成交易日比较三源重叠收盘，产品看近 45 个自然日，宽基看最多 2,000 个交易日。报告输出到终端或新文件。
+
+「历史档案」时间轴用完整研究快照和有日期的 `history` 记录比较周期位置、估值评分。同周优先使用最新归档修订，缺数据的点留空。派生数据通过现有 `reports/catalog.js` 提供，原始归档无需随网站发布。
 
 数据先在临时目录完整校验，之后用可恢复日志写入 drawdown.js、level_state 镜像和临时 alerts。
 权威状态与未发送队列嵌入 drawdown.js。scripts/send_feishu.py 在收到 message_id 后确认事件，发送意图、固定 UUID 和回执持久化在本机 .local/ 中。

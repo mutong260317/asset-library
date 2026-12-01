@@ -340,6 +340,35 @@
     .dd-kv-row .dt{display:none}
     .dd-kv-row .ds{flex-basis:100%;padding-left:72px}
   }
+  .analytics-panel{background:var(--gray-soft);border:1px solid var(--line);border-radius:12px;padding:clamp(10px,2vw,18px);margin-bottom:14px;min-width:0}
+  .analytics-panel h3{font-size:15px;margin-bottom:4px}
+  .analytics-note{color:var(--sub);font-size:12px;margin-bottom:10px}
+  .dd-comparison-row,.dd-comparison-scale{display:grid;grid-template-columns:minmax(94px,1fr) minmax(0,4fr) 62px;gap:8px;align-items:center}
+  .dd-comparison-row{width:100%;min-height:40px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:4px 6px;cursor:pointer;text-align:left}
+  .dd-comparison-row:hover,.dd-comparison-row[aria-pressed="true"]{border-color:#bbcffa;background:var(--blue-soft)}
+  .dd-comparison-row strong{text-align:right;font-variant-numeric:tabular-nums;color:#224eaa}
+  .dd-comparison-row svg{width:100%;height:16px;display:block}
+  .dd-comparison-scale{padding:0 6px;color:var(--sub);font-size:11px}
+  .dd-scale-labels{position:relative;height:18px}
+  .dd-scale-labels span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .analytics-readout{font-size:12px;line-height:1.65;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:10px;overflow-wrap:anywhere}
+  .analytics-readout p + p{margin-top:4px}
+  .percentile-warning{display:inline-block;color:#893715;background:#fff0d9;border:1px solid #f1d4af;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:750}
+  #tbody .percentile-warning{display:table;margin-top:4px}
+  .timeline-controls,.timeline-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+  .timeline-controls label,.timeline-picks label{font-size:12px;color:var(--sub);min-width:0}
+  .timeline-controls select,.timeline-picks select{display:block;width:100%;min-height:36px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:inherit;padding:4px 6px}
+  .timeline-plot{display:grid;grid-template-columns:27px minmax(0,1fr);gap:5px;align-items:stretch}
+  .timeline-plot svg{display:block;width:100%;height:clamp(180px,23vw,270px);overflow:visible}
+  .timeline-y{display:flex;flex-direction:column;justify-content:space-between;color:var(--sub);text-align:right;font-size:11px;line-height:1;padding:3px 0}
+  .timeline-x{margin:0 1.7% 8px 42px;display:flex;justify-content:space-between;color:var(--sub);font-size:11px}
+  .timeline-legend{display:flex;flex-wrap:wrap;gap:5px 15px;list-style:none;font-size:12px}
+  .timeline-legend i{display:inline-block;width:9px;height:9px;background:var(--series-color);border-radius:50%;margin-right:5px}
+  @media(max-width:520px){
+    .timeline-controls,.timeline-picks{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .timeline-week-control{grid-column:1/-1}
+    .dd-comparison-row,.dd-comparison-scale{grid-template-columns:83px minmax(0,1fr) 49px;gap:4px}
+  }
 </style>
 </head>
 <body>
@@ -472,6 +501,12 @@
       <button type="button" class="tab" data-m="US" aria-pressed="false">美股</button>
       <button type="button" class="tab" data-m="A" aria-pressed="false">A 股</button>
     </div>
+    <section class="analytics-panel" id="ddComparison" aria-labelledby="ddComparisonTitle" hidden>
+      <h3 id="ddComparisonTitle">当前回撤与历史高点分档</h3>
+      <p class="analytics-note" id="ddComparisonNote">按各标的历史窗口高点计算。选择标的查看收盘日和分档价。</p>
+      <div id="ddComparisonRows"></div>
+      <div class="analytics-readout" id="ddComparisonDetail" aria-live="polite"></div>
+    </section>
     <div id="ddBox"></div>
   </div>
   </div>
@@ -564,6 +599,21 @@
   </div>
 
   <div class="view" id="view-archive">
+  <section class="sec" aria-labelledby="timelineTitle">
+    <div class="sec-h"><h2 id="timelineTitle">资产周期与估值演变</h2></div>
+    <div class="analytics-panel" id="researchTimeline">
+      <p class="analytics-note">按研究周对比 0–100 评分，完整快照优先。缺记录处留空，估值评分按原研究口径展示。</p>
+      <div class="timeline-controls">
+        <label>分类<select id="timelineCategory"><option value="">全部资产</option></select></label>
+        <label>指标<select id="timelineMetric"><option value="0">周期位置</option><option value="1">估值评分</option></select></label>
+        <label class="timeline-week-control">查看研究周<select id="timelineWeek"></select></label>
+      </div>
+      <div class="timeline-picks" id="timelinePicks"></div>
+      <div id="timelinePlot"></div>
+      <ul id="timelineLegend" class="timeline-legend"></ul>
+      <div class="analytics-readout" id="timelineReadout" aria-live="polite"></div>
+    </div>
+  </section>
   <div class="sec">
     <div class="sec-h"><h2>周报原文索引</h2><span class="hint">按实际归档文件列出，最新周报在前</span></div>
     <div id="reportCatalog" class="sum-grid"></div>
@@ -703,6 +753,15 @@
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
       return {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c];
     });
+  }
+
+  function percentileQuality(code) {
+    var entry = A.pricePercentileQuality && A.pricePercentileQuality[code];
+    return entry && entry.status === "split_distorted" ? entry : null;
+  }
+
+  function percentileWarning() {
+    return '<span class="percentile-warning">拆股失真·勿作低估解读</span>';
   }
 
   /* ---- 格式化工具 ---- */
@@ -939,7 +998,8 @@
   function cell(x, k) {
     switch (k) {
       case "code": return '<td class="code">' + (x._draft ? escapeText(x.c) : '<button type="button" class="asset-open" aria-label="查看 ' + escapeText(x.n) + ' 档案">' + escapeText(x.c) + '</button>') + '</td>';
-      case "name": return '<td>' + escapeText(x.n) + (x._draft ? ' <span class="tag draft">未入库</span>' : "") + '</td>';
+      case "name": return '<td>' + escapeText(x.n) + (x._draft ? ' <span class="tag draft">未入库</span>' :
+        percentileQuality(x.c) ? percentileWarning() : "") + '</td>';
       case "market": return '<td><span class="tag ' + x.m + '">' + (x.m === "A" ? "A股" : "美股") + '</span></td>';
       case "cat": return '<td>' + escapeText(x.cat) + '</td>';
       case "under": return '<td style="max-width:200px;white-space:normal">' + escapeText(x.u || "—") + '</td>';
@@ -1158,6 +1218,7 @@
     var s = x.signal || {}, dec = x.decision || {}, wv = dec.w || null;
     var cycTxt = (typeof s.cyc === "number") ? s.cyc + " / 100" : "—";
     var valTxt = (typeof s.val === "number") ? s.val + " / 100" : "—";
+    var percentile = percentileQuality(code);
     var z = zone(x);
     var vdClass = z === "opp" ? "ok" : (z === "ris" ? "danger" : "warn");
     var dd = ddLabel(x);
@@ -1192,8 +1253,12 @@
       '<div class="dt-item"><div class="k">风险等级</div><div class="v ' + (x.rk >= 4 ? "danger" : (x.rk === 3 ? "warn" : "ok")) + '">' + x.rk + ' / 5</div></div>' +
       '<div class="dt-item"><div class="k">年化情景假设（未回测）</div><div class="v">' + fmtRet(x) + '</div></div>' +
       '<div class="dt-item"><div class="k">周期位置</div><div class="v ' + vdClass + '">' + cycTxt + '</div></div>' +
-      '<div class="dt-item"><div class="k">估值分位</div><div class="v ' + vdClass + '">' + valTxt + '</div></div>' +
+      '<div class="dt-item"><div class="k">估值评分</div><div class="v ' + vdClass + '">' + valTxt + '</div></div>' +
       '</div>' +
+      (percentile ? '<div class="analytics-readout">' + percentileWarning() +
+        '<p>' + percentile.asOf + ' 的 ' + percentile.years + ' 年未复权价格分位 ' +
+        percentile.reportedValue + '% 受拆股影响。上方为存档的研究评分。 <a href="./' +
+        escapeText(percentile.evidence) + '">查看周报依据</a></p></div>' : "") +
       '<div class="dt-sec"><h4>产品正式收盘价</h4><p>' + (s.priceStatus === "checked" ? Number(s.price).toLocaleString('en-US', {minimumFractionDigits:x.m === 'A' ? 3 : 2, maximumFractionDigits:4}) + ' · ' + s.priceSymbol + ' · ' + s.priceAsOf + ' · ' + s.priceSource + ' · 未复权' : '未知/未核验') + '</p></div>' +
       '<div class="dt-sec"><h4>研究回撤记录（尚未用原始序列复算）</h4>' + ddHtml + '</div>' +
       (wv ? '<div class="dt-sec"><h4>三档配置权重（' + (x.m === "A" ? "A股" : "美股") + ' 100%）</h4><div class="dt-grid">' +
@@ -1418,10 +1483,73 @@
       quality.start + ' 至 ' + quality.end + ' · 全历史最高价待核验</div><div class="dd-body">' + ladder + kv + '</div></div>';
   }
   var ddFilter = "";
+  var ddSelected = "";
+  var ddChartRows = [];
+
+  function selectDrawdown(code) {
+    var x = ddChartRows.find(function (item) { return item.code === code; });
+    if (!x) return;
+    ddSelected = code;
+    document.querySelectorAll('#ddComparisonRows button').forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.code === code));
+    });
+    var levels = x.levels.map(function (level) {
+      return Math.round(-level.d * 100) + '% → ' + fmtPrice(level.price) + (level.hit ? '（已达）' : '');
+    }).join(' · ');
+    document.getElementById('ddComparisonDetail').innerHTML =
+      '<p><b>' + escapeText(x.name) + '</b> · 收盘 ' + fmtPrice(x.price) + ' ' + escapeText(x.ccy) +
+      ' · ' + escapeText(x.asOf) + ' · ' + escapeText(x.source) + '（' + escapeText(x.priceBasis) + '）</p>' +
+      '<p>窗口高点 ' + fmtPrice(x.peak.value) + ' · ' + escapeText(x.peak.date) + ' · ' +
+      escapeText(x.peak.windowStart) + ' 至 ' + escapeText(x.peak.windowEnd) +
+      '（' + x.peak.sampleSessions + ' 个交易日）</p><p>' + levels + '</p>';
+  }
+
+  function renderDrawdownComparison(list) {
+    ddChartRows = list.filter(function (x) {
+      return x.quality && x.quality.status === "checked" && x.peak &&
+        Array.isArray(x.levels) && x.levels.length === 5 && Number.isFinite(x.drawdown);
+    });
+    var panel = document.getElementById('ddComparison');
+    panel.hidden = !ddChartRows.length;
+    var rows = document.getElementById('ddComparisonRows');
+    if (panel.hidden) {
+      rows.replaceChildren();
+      document.getElementById('ddComparisonDetail').replaceChildren();
+      return;
+    }
+    var max = Math.max(50, Math.ceil(Math.max.apply(null, ddChartRows.map(x => -x.drawdown * 10)) - 1e-9) * 10);
+    var ticks = [0, 10, 20, 30, 40, 50];
+    if (max > 50) ticks.push(max);
+    var scale = '<div class="dd-comparison-scale" aria-hidden="true"><span></span><div class="dd-scale-labels">' +
+      ticks.map(d => '<span style="left:' + (d / max * 100) + '%">' + d + '%</span>').join('') + '</div><span></span></div>';
+    rows.innerHTML = scale + ddChartRows.map(function (x) {
+      var value = Math.max(0, -x.drawdown * 100);
+      var marker = 600 * value / max;
+      var thresholds = x.levels.map(function (level) {
+        var pos = -level.d * 60000 / max;
+        return '<path d="M' + pos + ' 0v16" stroke="#8695ae" vector-effect="non-scaling-stroke"/>';
+      }).join('');
+      return '<button type="button" aria-describedby="ddComparisonNote" class="dd-comparison-row" data-code="' +
+        escapeText(x.code) + '" aria-pressed="false"><span>' + escapeText(x.name) + '</span>' +
+        '<svg aria-hidden="true" viewBox="0 0 600 16" preserveAspectRatio="none">' +
+        '<rect x="0" y="4" width="600" height="8" fill="#e1e8f3"/><rect x="0" y="4" width="' +
+        marker + '" height="8" fill="#2e6be6"/>' + thresholds + '<path d="M' + marker +
+        ' 1v14" stroke="#143777" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>' +
+        '<strong>' + value.toFixed(2) + '%</strong></button>';
+    }).join('');
+    selectDrawdown(ddChartRows.some(x => x.code === ddSelected) ? ddSelected : ddChartRows[0].code);
+  }
+
+  document.getElementById('ddComparisonRows').addEventListener('click', function (event) {
+    var button = event.target.closest('button[data-code]');
+    if (button) selectDrawdown(button.dataset.code);
+  });
+
   function renderDrawdown() {
     var D = window.DRAWDOWN;
     var box = document.getElementById("ddBox");
     if (!D || !D.indices || !D.indices.length) {
+      renderDrawdownComparison([]);
       box.innerHTML = '<div style="font-size:12px;color:var(--sub);padding:8px">回撤数据暂不可用（drawdown.js 未加载或为空）。</div>';
       return;
     }
@@ -1430,6 +1558,7 @@
     var list = D.indices.filter(function (x) { return !ddFilter || x.market === ddFilter; });
     var policy = window.RELEASE_POLICY;
     var enabled = policy && policy.mode === "live" && policy.drawdownAnalysisEnabled === true;
+    renderDrawdownComparison(enabled ? list : []);
     if (!enabled && meta) meta.textContent = '宽基长历史正在核验；当前不展示回撤档位，相关提醒已禁用。';
     box.innerHTML = list.map(function(x) {
       if (enabled && x.quality && x.quality.status === "checked") return ddCard(x);
@@ -1451,6 +1580,137 @@
   try { renderDrawdown(); } catch (e) { console.error("drawdown", e); }
 
   /* ---- 历史快照对比 ---- */
+  function timelineWeeks() {
+    const weeks = new Map((window.RESEARCH_TIMELINE || []).map(snapshot =>
+      [snapshot.week, {...snapshot, assets: {...snapshot.assets}}]));
+    const logDates = new Map();
+    (A.log || []).forEach(entry => {
+      const match = /^第(\d{1,2})周/.exec(entry.t || '');
+      if (!match || !Number.isFinite(Date.parse(entry.d))) return;
+      const week = 'W' + match[1].padStart(2, '0');
+      if (!logDates.has(week)) logDates.set(week, new Set());
+      logDates.get(week).add(entry.d);
+    });
+    (A.history || []).forEach(entry => {
+      const dates = logDates.get(entry.w);
+      // history 仅有周号，缺日期或跨年同周重复时不猜测归属。
+      if (!dates || dates.size !== 1 || !entry.cur) return;
+      const asOf = dates.values().next().value;
+      const week = asOf.slice(0, 4) + '-' + entry.w;
+      if (!weeks.has(week)) weeks.set(week, {week, asOf, assets: {}});
+      const snapshot = weeks.get(week);
+      if (!Object.hasOwn(snapshot.assets, entry.c)) {
+        snapshot.assets[entry.c] = [entry.cur.cyc, entry.cur.val];
+      }
+    });
+    return Array.from(weeks.values()).sort((a, b) => a.asOf.localeCompare(b.asOf));
+  }
+
+  function initResearchTimeline() {
+    const panel = document.getElementById('researchTimeline');
+    const category = document.getElementById('timelineCategory');
+    const metric = document.getElementById('timelineMetric');
+    const week = document.getElementById('timelineWeek');
+    const plot = document.getElementById('timelinePlot');
+    const readout = document.getElementById('timelineReadout');
+    const weeks = timelineWeeks();
+    if (!weeks.length) {
+      panel.textContent = '暂无可定位到研究日期的评分记录。';
+      return;
+    }
+    const colors = ['#245ec8', '#a7420a', '#157c63', '#8047ba'];
+    const labels = ['周期位置', '估值评分'];
+    const option = (value, text) => '<option value="' + escapeText(value) + '">' + escapeText(text) + '</option>';
+    const assets = L.filter(asset => weeks.some(snapshot => Object.hasOwn(snapshot.assets, asset.c)));
+    const byCode = new Map(assets.map(asset => [asset.c, asset]));
+    const picks = document.getElementById('timelinePicks');
+    category.insertAdjacentHTML('beforeend', Array.from(new Set(assets.map(asset => asset.cat))).sort()
+      .map(cat => option(cat, cat)).join(''));
+    week.innerHTML = weeks.map((entry, index) => option(index, entry.asOf + ' · ' + entry.week)).join('');
+    week.value = weeks.length - 1;
+    let selected = ['VOO', 'QQQM'].filter(code => byCode.has(code));
+    if (selected.length < 2) selected = assets.slice(0, 2).map(asset => asset.c);
+
+    function renderPicks(focusIndex) {
+      const choices = assets.filter(asset => !category.value || asset.cat === category.value);
+      const slots = Math.min(colors.length, choices.length);
+      picks.innerHTML = Array.from({length: slots}, (_, index) =>
+        '<label>标的 ' + (index + 1) + '<select data-index="' + index + '">' + option('', '不选') +
+        choices.filter(asset => selected[index] === asset.c || !selected.includes(asset.c))
+          .map(asset => option(asset.c, asset.c === asset.n ? asset.c : asset.c + ' · ' + asset.n))
+          .join('') + '</select></label>').join('');
+      picks.querySelectorAll('select').forEach((select, index) => { select.value = selected[index] || ''; });
+      if (focusIndex !== undefined) picks.querySelectorAll('select')[focusIndex]?.focus();
+    }
+
+    function render() {
+      const index = Number(week.value);
+      const key = Number(metric.value);
+      const snapshot = weeks[index];
+      const start = Date.parse(weeks[0].asOf);
+      const duration = Date.parse(weeks[weeks.length - 1].asOf) - start;
+      const x = entry => duration ? 10 + 620 * (Date.parse(entry.asOf) - start) / duration : 320;
+      const y = value => 8 + 224 * (1 - value / 100);
+      const score = (entry, code) => entry.assets[code]?.[key];
+      const marks = [100, 75, 50, 25, 0];
+      const xPct = value => value / 640 * 100 + '%';
+      const yPct = value => value / 240 * 100 + '%';
+      const line = (x1, y1, x2, y2, color, width = 1) =>
+        '<line x1="' + xPct(x1) + '" y1="' + yPct(y1) + '" x2="' + xPct(x2) + '" y2="' + yPct(y2) +
+        '" stroke="' + color + '" stroke-width="' + width + '"/>';
+      const series = selected.map((code, slot) => {
+        if (!code) return '';
+        let previous;
+        return weeks.map((entry, i) => {
+          const value = score(entry, code);
+          if (!Number.isFinite(value)) { previous = undefined; return ''; }
+          const cx = x(entry), cy = y(value), color = colors[slot];
+          const segment = previous && Date.parse(entry.asOf) - previous.time <= 10 * 86400000 ?
+            line(previous.x, previous.y, cx, cy, color, 2) : '';
+          previous = {x: cx, y: cy, time: Date.parse(entry.asOf)};
+          return segment + '<circle cx="' + xPct(cx) + '" cy="' + yPct(cy) + '" r="' + (i === index ? 5 : 3) +
+            '" fill="' + color + '"><title>' + escapeText(code + ' ' + entry.asOf + ' ' + value) + '</title></circle>';
+        }).join('');
+      }).join('');
+      plot.innerHTML = '<div class="timeline-plot"><div class="timeline-y" aria-hidden="true">' +
+        marks.map(mark => '<span>' + mark + '</span>').join('') +
+        '</div><svg role="img" aria-label="' + labels[key] +
+        '时间轴，选定周的数值见下方">' + marks.map(mark => line(10, y(mark), 630, y(mark), '#d7dfeb')).join('') +
+        line(x(snapshot), 8, x(snapshot), 232, '#8496b2') + series + '</svg></div><div class="timeline-x"><span>' +
+        escapeText(weeks[0].asOf) + '</span><span>' + escapeText(weeks[weeks.length - 1].asOf) + '</span></div>';
+      document.getElementById('timelineLegend').innerHTML = selected.map((code, slot) => code ?
+        '<li><i aria-hidden="true" style="--series-color:' + colors[slot] + '"></i>' + escapeText(code) + '</li>' : '').join('');
+      const values = selected.filter(Boolean).map(code => {
+        const value = score(snapshot, code);
+        const caution = percentileQuality(code);
+        return '<p><b>' + escapeText(code + ' · ' + byCode.get(code).n) + '</b> · ' + labels[key] + ' ' +
+          (Number.isFinite(value) ? value + ' / 100' : '暂无记录') +
+          (key === 1 && caution?.asOf === snapshot.asOf ? ' ' + percentileWarning() : '') + '</p>';
+      });
+      readout.innerHTML = '<p><b>' + escapeText(snapshot.asOf + ' · ' + snapshot.week) + '</b> · ' +
+        (snapshot.file ? '完整快照 ' + escapeText(snapshot.file) : '研究调整记录') + '</p>' +
+        (values.join('') || '<p>请选择要比较的资产。</p>');
+    }
+
+    category.addEventListener('change', () => {
+      selected = assets.filter(asset => !category.value || asset.cat === category.value)
+        .slice(0, category.value ? 4 : 2).map(asset => asset.c);
+      renderPicks();
+      render();
+    });
+    picks.addEventListener('change', event => {
+      const index = Number(event.target.dataset.index);
+      selected[index] = event.target.value;
+      renderPicks(index);
+      render();
+    });
+    metric.addEventListener('change', render);
+    week.addEventListener('change', render);
+    renderPicks();
+    render();
+  }
+  try { initResearchTimeline(); } catch (e) { console.error("timeline", e); }
+
   function renderHist() {
     var box = document.getElementById("histTbl");
     if (!A.history || !A.history.length) { box.innerHTML = '<div style="padding:14px;color:#9AA6BC">暂无历史快照</div>'; return; }
