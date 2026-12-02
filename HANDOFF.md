@@ -1,5 +1,19 @@
 # HANDOFF.md — 当前交接
 
+## 2026-12-02 配置组合页新增「分批定投计划器 + 组合历史回撤压力测试」（纯前端，本地待提 PR）
+
+- 基线：远程 main 最新 `5568598`（已含 PR #11 的再平衡计算器 `rebalance.js`）。审查分支 `feat/dca-and-drawdown-stress-test`，未推送 main、不自动合并。
+- 改动（纯前端算术工具升级，**零数据改动**：data.js / drawdown.js / snapshots/ 逐字节与 origin/main 一致，`git diff --exit-code origin/main -- data.js drawdown.js snapshots/` 通过）：
+  1. 新增 `dca.js`（UMD 纯逻辑层，`window.DCA` / Node `require` 双用，无网络、无 DOM、无 localStorage）。两套纯函数：① 分批定投 `planDca`（总预算÷期数或每期固定额 → 每期各标的金额，最大余数法守恒）+ `buildDcaMemo`（Markdown 备忘含研究日期与免责声明）；② 回撤压力 `stressTest`（目标权重/金额 × 各标的 `signal.drawdown.historicalMax` 加权估算 + 模拟最大浮亏 + 抗跌/防守占比 + 缺失回撤显式列表）。抗跌/防守类按「|历史最大回撤|≤30%」判定（`DEFENSIVE_DRAWDOWN_LIMIT`，可调）。
+  2. `index.html`：配置组合页在再平衡计算器后新增两个区块。①「分批定投计划器」：市场/档位 + 总预算或每期固定投入 + 分期期数（3/6/12 或自定义），实时算每期各标的投入、N 期累计、参考收盘价/股数，总预算校验含尾差说明，一键复制 Markdown 定投备忘；②「组合历史回撤压力测试」：按目标权重 / 自定义金额两模式，实时出加权历史最大回撤估算、模拟最大浮亏、抗跌/防守占比、覆盖权重，缺失回撤标的显式高亮提示（绝不当 0、绝不编造）。两区块输入仅存 localStorage（键 `asset-library.dca.v1` / `asset-library.stress.v1`），免责声明含任务要求的原文「基于静态目标权重与单标的历史回撤算术估算，未计入相关性变化，不构成收益或回撤保证」。复用 rebal-* 样式，390px 手机端表格转卡片 grid、无横向溢出。
+  3. `.github/workflows/pages.yml` 发布复制清单、`scripts/live_market.py` STATIC 映射、`tests/smoke_page.py` 公开请求白名单同步加入 `dca.js`；smoke 补 DCA/压力测试交互断言（预算 120000×12 期、压力测试三指标、自定义金额模式）。
+  4. `tests/validate.test.js` 新增 4 条回归：定投每期/累计分配守恒（含真实 24 只权重与每期固定模式）、定投备忘免责与日期、压力测试加权回撤/最大浮亏/防守占比、缺失回撤字段处理（绝不当 0）。
+  5. `tests/smoke_page.py` 顺带修复 3 处既有无头 Edge 视图切换时序抖动（回撤视图、主循环与公开模式的历史档案视图点击后 `wait_for('#view-*.active', state='visible')`），非弱化任何断言，仅消除竞态。
+- 验证（本地全绿）：`node validate.js`（41 只、三档各 100、0 错误）；`node --test tests/validate.test.js` 37/37（原 33 + 新 4）；`.venv` Python `unittest` 43/43；`python tests/smoke_page.py` 全场景通过（1440/768/390 三宽度无横向溢出、无 JS 报错，公开模式白名单含 dca.js，DCA/压力测试交互断言通过）。`node validate-cli.js`（离线）0 errors/0 warnings。
+- 已知限制（如实说明，未篡改数据或校验规则）：`node validate-cli.js --site-release` 当前报 21 项「交易日过期」——美股 17 只产品与 4 只宽基收盘仍停在 2026-11-30，而交易日历已推进到 2026-12-01（本日 2026-12-02）。此系 main@5568598 现有数据的新鲜度问题（与本纯前端改动无关，红线禁止改动 data.js/drawdown.js），待后续独立行情刷新恢复，PR 中如实说明。
+- 边界：① 两工具为纯算术，不读取/修改任何行情与结论，不构成交易建议或回撤保证；② 定投每期金额为「最大余数法四舍五入到分」，参考股数向下取整（未含 A 股 100 股手数/最小交易单位/手续费）；③ 回撤压力为「静态目标权重 × 单标的历史最大回撤」算术估算，未计入相关性变化，历史最大回撤不等于未来回撤；④ 抗跌/防守阈值 30% 为工程口径，可在 dca.js 常量调整。
+- 交付：改动 5 文件 + 新增 1 文件，待提 PR；未推送 main。
+
 ## 2026-12-01 配置组合页新增「预算分配 / 持仓再平衡计算器」（纯前端，本地待提 PR）
 
 - 基线：远程 main 最新 `e9cc0a4`（2026-12-01 行情已刷新至 A 股 2026-12-01 / 美股 2026-11-30）。审查分支 `feat/local-rebalance-calculator`，未推送 main。
