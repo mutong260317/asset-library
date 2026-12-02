@@ -114,6 +114,7 @@ def run():
                 assert page.locator('#topnav [data-view="market"]').get_attribute('aria-current') == 'page'
                 page.screenshot(path=str(OUT/f'market-{width}.png'),full_page=True)
                 page.locator('#topnav [data-view="drawdown"]').click()
+                page.locator('#view-drawdown.active').wait_for(state='visible')
                 assert page.locator('#ddBox .dd-card').count()==9
                 assert page.locator('#ddBox .dd-quarantined').count()==0
                 assert page.locator('#ddBox .dd-ladder').count()==9
@@ -165,6 +166,23 @@ def run():
                 page.locator('#view-drawdown').wait_for()
                 page.locator('#topnav [data-view="allocation"]').click()
                 assert page.locator('#cfgGrid .cfg-card').count() == 3
+                # A3：分批定投计划器 + 组合历史回撤压力测试
+                assert page.locator('#dcaTable').count() == 1
+                assert page.locator('#stTable').count() == 1
+                page.locator('#dcaBudget').fill('120000')
+                page.locator('#dcaPeriods').fill('12')
+                assert page.locator('#dcaTable tbody tr').count() == 24
+                assert '累计' in page.locator('#dcaNote').inner_text()
+                page.locator('#stTotal').fill('120000')
+                assert '加权历史最大回撤估算' in page.locator('#stResult').inner_text()
+                assert '模拟最大浮亏金额' in page.locator('#stResult').inner_text()
+                assert '抗跌/防守类占比' in page.locator('#stResult').inner_text()
+                assert '覆盖 100.0% 权重' in page.locator('#stResult').inner_text()
+                page.locator('#stMode [data-mode="amounts"]').click()
+                assert page.locator('#stBody input.rhold').count() == 24
+                page.locator('#stBody input.rhold').first.fill('50000')
+                assert '自定义金额合计' in page.locator('#stResult').inner_text()
+                assert page.evaluate('document.documentElement.scrollWidth') <= width+2
                 page.locator('#cfgTabs [data-m="US"]').click()
                 assert '成份股穿透暴露待核验' in page.locator('#pfCard').inner_text()
                 checkbox = page.locator('#checklist input').first
@@ -172,6 +190,7 @@ def run():
                 page.reload(wait_until='networkidle')
                 assert page.locator('#checklist input').first.is_checked()
                 page.locator('#topnav [data-view="archive"]').click()
+                page.locator('#view-archive.active').wait_for(state='visible')
                 assert page.locator('#timelineLegend li').count()==2
                 assert '完整快照' in page.locator('#timelineReadout').inner_text()
                 week40 = page.locator('#timelineWeek option').filter(has_text='2026-W40').get_attribute('value')
@@ -293,7 +312,7 @@ def run():
             page=context.new_page()
             def static_public(route):
                 rel=urlsplit(route.request.url).path.lstrip('/') or 'index.html'
-                allowed=('index.html','data.js','drawdown.js','validate.js','release-policy.js','market-board.js','rebalance.js','reports/catalog.js')
+                allowed=('index.html','data.js','drawdown.js','validate.js','release-policy.js','market-board.js','rebalance.js','dca.js','reports/catalog.js')
                 assert rel in allowed, 'Unexpected public request: '+rel
                 body = (ROOT/rel).read_bytes()
                 if rel == 'data.js':
@@ -319,6 +338,7 @@ def run():
             assert row.inner_text() == '没有匹配资产'
             assert row.locator('td').get_attribute('colspan') == '3'
             page.locator('#topnav [data-view="archive"]').click()
+            page.locator('#view-archive.active').wait_for(state='visible')
             assert page.locator('#timelineLegend li').count() == 2
             assert page.locator('#timelinePlot svg').is_visible()
             results.append({'publicMode':'close-only table, source, snapshot age, mobile search, no private quote requests'})

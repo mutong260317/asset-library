@@ -413,6 +413,23 @@
     .rebal-actions{width:100%}
     .rebal-actions button{flex:1;white-space:nowrap}
   }
+  /* ===== 组合历史回撤压力测试 · 结果摘要 ===== */
+  .st-result{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+  .st-result .st-kv{background:var(--gray-soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .st-result .st-kv .st-l{font-size:11px;color:var(--sub);font-weight:700;margin-bottom:3px}
+  .st-result .st-kv .st-v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+  .st-result .st-kv .st-sub{font-size:10.5px;color:var(--sub);margin-top:2px}
+  .st-result .st-kv.st-bad .st-v{color:var(--red)}
+  .st-result .st-kv.st-good .st-v{color:var(--green)}
+  .st-missing{font-size:12px;color:#893715;background:#fff0d9;border:1px solid #f1d4af;border-radius:8px;padding:8px 12px;margin:0 0 12px;line-height:1.7}
+  .st-missing b{color:var(--red)}
+  .rebal-table tr.st-def td.st-def-flag{color:var(--green);font-weight:700}
+  .rebal-table tr.st-miss td{background:var(--orange-soft)}
+  .rebal-table tr.st-miss .rc{color:var(--orange)}
+  .rebal-table tr.rw-zero{opacity:.55}
+  @media(max-width:560px){
+    .st-result{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
 </style>
 </head>
 <body>
@@ -633,6 +650,107 @@
 
   <div class="sec">
     <div class="sec-h">
+      <h2><span class="ic">⧗</span>分批定投计划器</h2>
+      <span class="hint">按 data.js 目标权重把建仓预算拆成 N 期等额定投 · 仅本机浏览器计算 · 不构成自动交易建议</span>
+    </div>
+    <div class="rebal-toolbar">
+      <div class="rebal-actions">
+        <button type="button" class="cancel-btn" id="dcaClear">清空</button>
+        <button type="button" class="add-btn" id="dcaCopy">复制 Markdown 定投备忘</button>
+      </div>
+    </div>
+    <div class="rebal-controls">
+      <div class="rebal-field">
+        <label for="dcaMarket">市场</label>
+        <select id="dcaMarket">
+          <option value="A">A 股 · CNY</option>
+          <option value="US">美股 · USD</option>
+        </select>
+      </div>
+      <div class="rebal-field">
+        <label for="dcaTier">档位</label>
+        <select id="dcaTier">
+          <option value="c">保守</option>
+          <option value="y" selected>基准</option>
+          <option value="a">激进</option>
+        </select>
+      </div>
+      <div class="rebal-field">
+        <label for="dcaBudget">总建仓预算</label>
+        <input type="number" id="dcaBudget" min="0" step="any" inputmode="decimal" placeholder="如 100000">
+      </div>
+      <div class="rebal-field">
+        <label for="dcaPeriods">分期期数</label>
+        <input type="number" id="dcaPeriods" min="1" max="360" step="1" inputmode="numeric" value="12" list="dcaPeriodPresets" placeholder="如 3 / 6 / 12">
+        <datalist id="dcaPeriodPresets"><option value="3"></option><option value="6"></option><option value="12"></option></datalist>
+      </div>
+      <div class="rebal-field">
+        <label for="dcaPerPeriod">或每期固定投入</label>
+        <input type="number" id="dcaPerPeriod" min="0" step="any" inputmode="decimal" placeholder="预算留空时生效">
+      </div>
+    </div>
+    <p class="market-note rebal-note" id="dcaNote"></p>
+    <div class="tblwrap">
+      <table class="rebal-table" id="dcaTable">
+        <thead id="dcaHead"></thead>
+        <tbody id="dcaBody"></tbody>
+        <tfoot id="dcaFoot"></tfoot>
+      </table>
+    </div>
+    <div class="rebal-status" id="dcaStatus" role="status" aria-live="polite"></div>
+    <div class="rebal-disclaimer" id="dcaDisclaimer"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h">
+      <h2><span class="ic">▼</span>组合历史回撤压力测试</h2>
+      <span class="hint">复用 data.js 目标权重 × 各标的历史最大回撤做算术估算 · 缺失回撤显式提示 · 不构成收益或回撤保证</span>
+    </div>
+    <div class="rebal-toolbar">
+      <div class="tabs" id="stMode" role="group" aria-label="压力测试输入模式">
+        <button type="button" class="tab on" data-mode="weights" aria-pressed="true">按目标权重</button>
+        <button type="button" class="tab" data-mode="amounts" aria-pressed="false">自定义金额</button>
+      </div>
+      <div class="rebal-actions">
+        <button type="button" class="cancel-btn" id="stClear">清空</button>
+      </div>
+    </div>
+    <div class="rebal-controls">
+      <div class="rebal-field">
+        <label for="stMarket">市场</label>
+        <select id="stMarket">
+          <option value="A">A 股 · CNY</option>
+          <option value="US">美股 · USD</option>
+        </select>
+      </div>
+      <div class="rebal-field">
+        <label for="stTier">档位</label>
+        <select id="stTier">
+          <option value="c">保守</option>
+          <option value="y" selected>基准</option>
+          <option value="a">激进</option>
+        </select>
+      </div>
+      <div class="rebal-field" id="stTotalField">
+        <label for="stTotal">组合总金额</label>
+        <input type="number" id="stTotal" min="0" step="any" inputmode="decimal" placeholder="如 100000">
+      </div>
+    </div>
+    <p class="market-note rebal-note" id="stNote"></p>
+    <div class="st-result" id="stResult" role="status" aria-live="polite"></div>
+    <div class="tblwrap">
+      <table class="rebal-table" id="stTable">
+        <thead id="stHead"></thead>
+        <tbody id="stBody"></tbody>
+        <tfoot id="stFoot"></tfoot>
+      </table>
+    </div>
+    <div class="rebal-status" id="stStatus" role="status" aria-live="polite"></div>
+    <div class="rebal-disclaimer" id="stDisclaimer"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h">
       <h2><span class="ic">↕</span>研究调整记录</h2>
       <span class="hint">每周更新形成不可修改的历史，可复盘"当时为什么买/判断对不对"</span>
     </div>
@@ -804,6 +922,7 @@
 <script src="./release-policy.js"></script>
 <script src="./reports/catalog.js"></script>
 <script src="./rebalance.js"></script>
+<script src="./dca.js"></script>
 <script>
 /* ============ 启动与数据安全层 ============ */
 (function () {
@@ -2306,6 +2425,225 @@
   els.clear.addEventListener("click", clearAll);
 
   try { loadState(); render(); } catch (e) { console.error("rebalance", e); }
+})();
+</script>
+
+<script>
+/* ============ 分批定投计划器 + 组合历史回撤压力测试（本地逻辑，绝不上传） ============ */
+(function () {
+  if (!document.body.classList.contains("assets-ready")) return;
+  if (!window.DCA) { console.error("dca: DCA 未加载"); return; }
+  var D = window.DCA;
+  var A = window.ASSETS;
+  var L = A.assets;
+  var DCA_KEY = "asset-library.dca.v1";
+  var ST_KEY = "asset-library.stress.v1";
+
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function sym(m) { return D.MARKET_SYMBOL[m]; }
+  function ccy(m) { return D.MARKET_CCY[m]; }
+  function priceDecimals(m) { return m === "A" ? 3 : 2; }
+  function fmtPrice(p, m) { if (p == null) return "—"; return Number(p).toFixed(priceDecimals(m)).replace(/0+$/, "").replace(/\.$/, ""); }
+  function fmtMoney(v, m) { return sym(m) + Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function fmtInt(v) { return Number(v).toLocaleString("en-US"); }
+
+  /* ---------- 分批定投计划器 ---------- */
+  var dcaEls = {
+    market: document.getElementById("dcaMarket"), tier: document.getElementById("dcaTier"),
+    budget: document.getElementById("dcaBudget"), periods: document.getElementById("dcaPeriods"),
+    perPeriod: document.getElementById("dcaPerPeriod"), note: document.getElementById("dcaNote"),
+    head: document.getElementById("dcaHead"), body: document.getElementById("dcaBody"), foot: document.getElementById("dcaFoot"),
+    status: document.getElementById("dcaStatus"), disclaimer: document.getElementById("dcaDisclaimer"),
+    copy: document.getElementById("dcaCopy"), clear: document.getElementById("dcaClear")
+  };
+  var dcaState = { market: "A", tier: "y", budget: "", periods: "12", perPeriod: "" };
+
+  function dcaRows() { return D.marketRows(L, dcaState.market, dcaState.tier); }
+  function dcaPlan(rows) {
+    return D.planDca({ budget: parseFloat(dcaState.budget), perPeriod: parseFloat(dcaState.perPeriod), periods: parseInt(dcaState.periods, 10), weights: rows.map(function (r) { return r.weight; }), prices: rows.map(function (r) { return r.price; }) });
+  }
+  function dcaSetStatus(msg) { dcaEls.status.textContent = msg || ""; if (msg) setTimeout(function () { if (dcaEls.status.textContent === msg) dcaEls.status.textContent = ""; }, 3000); }
+  function saveDca() { try { localStorage.setItem(DCA_KEY, JSON.stringify(dcaState)); } catch (e) { } }
+  function loadDca() {
+    try { var s = JSON.parse(localStorage.getItem(DCA_KEY) || "null"); if (s && typeof s === "object") {
+      if (s.market === "A" || s.market === "US") dcaState.market = s.market;
+      if (["c", "y", "a"].indexOf(s.tier) >= 0) dcaState.tier = s.tier;
+      if (typeof s.budget === "string" || typeof s.budget === "number") dcaState.budget = String(s.budget);
+      if (typeof s.periods === "string" || typeof s.periods === "number") dcaState.periods = String(s.periods);
+      if (typeof s.perPeriod === "string" || typeof s.perPeriod === "number") dcaState.perPeriod = String(s.perPeriod);
+    } } catch (e) { }
+  }
+
+  function renderDca() {
+    var rows = dcaRows();
+    dcaEls.market.value = dcaState.market; dcaEls.tier.value = dcaState.tier;
+    dcaEls.budget.value = dcaState.budget; dcaEls.periods.value = dcaState.periods; dcaEls.perPeriod.value = dcaState.perPeriod;
+    var cd = D.latestCloseDate(rows);
+    var plan = dcaPlan(rows);
+    var note = "研究日期 <b>" + esc(A.meta.updated) + "</b>（" + esc(A.meta.week || "?") + "） · 所用收盘日 <b>" + esc(cd) + "</b>（" + ccy(dcaState.market) + "）";
+    if (plan) {
+      note += " · 每期投入 <b>" + sym(dcaState.market) + plan.perPeriod.toFixed(2) + "</b> × " + plan.periods + " 期 = 累计 <b>" + sym(dcaState.market) + plan.effectiveTotal.toFixed(2) + "</b>";
+      if (plan.mode === "budget") note += "（输入预算 " + sym(dcaState.market) + plan.inputBudget.toFixed(2) + "）";
+      if (plan.gap !== 0) note += " · 尾差 " + sym(dcaState.market) + plan.gap.toFixed(2) + "（每期舍入到分所致）";
+    }
+    dcaEls.note.innerHTML = note;
+    dcaEls.disclaimer.innerHTML = "⚠ 本计划器仅按 <code>data.js</code> 静态目标权重做算术拆分，每期金额与股数为参考估算（未含 A 股 100 股手数、最小交易单位与手续费），<b>不构成任何投资或自动交易建议</b>。所有输入仅保存在本机浏览器 localStorage。";
+    dcaEls.head.innerHTML = '<tr><th>标的</th><th>目标权重</th><th>每期投入</th><th>累计投入</th><th>参考收盘价</th><th>参考股数/期</th></tr>';
+    if (!plan) {
+      dcaEls.body.innerHTML = '<tr><td colspan="6" class="rebal-empty">请输入「总建仓预算 + 分期期数」或「每期固定投入」，实时计算每期各标的建议投入金额</td></tr>';
+      dcaEls.foot.innerHTML = "";
+      saveDca(); return;
+    }
+    var html = "";
+    rows.forEach(function (r, i) {
+      html += '<tr' + (r.weight === 0 ? ' class="rw-zero"' : "") + '>' +
+        '<td class="rc-cell" data-l="标的"><span class="rc">' + esc(r.code) + '</span> <span class="rn">' + esc(r.name) + '</span></td>' +
+        '<td class="rw" data-l="目标权重">' + r.weight + '%</td>' +
+        '<td data-l="每期投入">' + sym(dcaState.market) + plan.amounts[i].toFixed(2) + '</td>' +
+        '<td data-l="累计投入">' + sym(dcaState.market) + plan.totals[i].toFixed(2) + '</td>' +
+        '<td data-l="参考收盘价">' + fmtPrice(r.price, dcaState.market) + (r.priceAsOf ? ' <span class="rn">(' + esc(r.priceAsOf) + ')</span>' : "") + '</td>' +
+        '<td data-l="参考股数/期">' + (plan.shares[i] == null ? "—" : fmtInt(plan.shares[i])) + '</td>' +
+        '</tr>';
+    });
+    dcaEls.body.innerHTML = html;
+    dcaEls.foot.innerHTML = '<tr><td>合计</td><td class="rw">100%</td><td>' + sym(dcaState.market) + plan.perPeriod.toFixed(2) + '</td><td>' + sym(dcaState.market) + plan.effectiveTotal.toFixed(2) + '</td><td colspan="2"></td></tr>';
+    saveDca();
+  }
+
+  function copyDcaMemo() {
+    var rows = dcaRows();
+    var plan = dcaPlan(rows);
+    var memo = D.buildDcaMemo({ market: dcaState.market, tier: dcaState.tier, plan: plan, meta: A.meta, rows: rows });
+    if (memo == null) { dcaSetStatus("请先输入有效的预算或每期投入金额"); return; }
+    function done() { dcaSetStatus("已复制 Markdown 定投备忘"); }
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = memo; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { dcaSetStatus("复制失败，请手动复制"); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(memo).then(done, fallback); } else { fallback(); }
+  }
+
+  /* ---------- 组合历史回撤压力测试 ---------- */
+  var stEls = {
+    mode: document.getElementById("stMode"), market: document.getElementById("stMarket"), tier: document.getElementById("stTier"),
+    totalField: document.getElementById("stTotalField"), total: document.getElementById("stTotal"),
+    note: document.getElementById("stNote"), result: document.getElementById("stResult"),
+    head: document.getElementById("stHead"), body: document.getElementById("stBody"), foot: document.getElementById("stFoot"),
+    status: document.getElementById("stStatus"), disclaimer: document.getElementById("stDisclaimer"), clear: document.getElementById("stClear")
+  };
+  var stState = { mode: "weights", market: "A", tier: "y", total: "", amounts: {} };
+
+  function stRows() { return D.marketRows(L, stState.market, stState.tier); }
+  function saveSt() { try { localStorage.setItem(ST_KEY, JSON.stringify(stState)); } catch (e) { } }
+  function loadSt() {
+    try { var s = JSON.parse(localStorage.getItem(ST_KEY) || "null"); if (s && typeof s === "object") {
+      if (s.mode === "weights" || s.mode === "amounts") stState.mode = s.mode;
+      if (s.market === "A" || s.market === "US") stState.market = s.market;
+      if (["c", "y", "a"].indexOf(s.tier) >= 0) stState.tier = s.tier;
+      if (typeof s.total === "string" || typeof s.total === "number") stState.total = String(s.total);
+      if (s.amounts && typeof s.amounts === "object") stState.amounts = s.amounts;
+    } } catch (e) { }
+  }
+
+  function stCompute() {
+    var rows = stRows();
+    var weights, drawdowns, codes, names, effTotal;
+    var total = parseFloat(stState.total);
+    if (stState.mode === "amounts") {
+      var amounts = rows.map(function (r) { var raw = stState.amounts[r.code]; var n = parseFloat(raw); return (raw != null && raw !== "" && isFinite(n) && n > 0) ? n : 0; });
+      effTotal = amounts.reduce(function (a, b) { return a + b; }, 0);
+      weights = amounts.map(function (a) { return effTotal > 0 ? (a / effTotal) * 100 : 0; });
+    } else {
+      weights = rows.map(function (r) { return r.weight; });
+      effTotal = (isFinite(total) && total > 0) ? total : null;
+    }
+    drawdowns = rows.map(function (r) { return r.historicalMax; });
+    codes = rows.map(function (r) { return r.code; });
+    names = rows.map(function (r) { return r.name; });
+    var s = D.stressTest({ weights: weights, drawdowns: drawdowns, total: effTotal, codes: codes, names: names });
+    return { rows: rows, s: s, effTotal: effTotal, weights: weights };
+  }
+
+  function renderSt() {
+    var res = stCompute();
+    var rows = res.rows, s = res.s, m = stState.market;
+    stEls.market.value = stState.market; stEls.tier.value = stState.tier; stEls.total.value = stState.total;
+    stEls.mode.querySelectorAll(".tab").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.mode === stState.mode);
+      b.setAttribute("aria-pressed", String(b.dataset.mode === stState.mode));
+    });
+    stEls.totalField.hidden = stState.mode !== "weights";
+    var cd = D.latestCloseDate(rows);
+    stEls.note.innerHTML = "研究日期 <b>" + esc(A.meta.updated) + "</b>（" + esc(A.meta.week || "?") + "） · 所用收盘日 <b>" + esc(cd) + "</b>（" + ccy(m) + "） · 抗跌阈值 |历史最大回撤|≤" + D.DEFENSIVE_DRAWDOWN_LIMIT + "%";
+    stEls.disclaimer.innerHTML = "⚠ 基于静态目标权重与单标的历史回撤算术估算，未计入相关性变化，不构成收益或回撤保证。缺失历史最大回撤数据的标的<b>不会被当作 0 或补值</b>，会显式列出。";
+    // 结果摘要
+    var cards = "";
+    var ddVal = s.weightedDrawdown == null ? "无法估算" : (s.weightedDrawdown.toFixed(1) + "%");
+    cards += '<div class="st-kv st-bad"><div class="st-l">加权历史最大回撤估算</div><div class="st-v">' + ddVal + '</div><div class="st-sub">覆盖 ' + s.coveredPct.toFixed(1) + '% 权重</div></div>';
+    var lossVal = s.maxLoss == null ? (stState.mode === "weights" ? "输入总金额后显示" : "输入金额后显示") : ("-" + fmtMoney(s.maxLoss, m));
+    cards += '<div class="st-kv st-bad"><div class="st-l">模拟最大浮亏金额</div><div class="st-v">' + lossVal + '</div><div class="st-sub">' + (s.maxLoss == null ? "" : "= 总金额 × 加权回撤") + '</div></div>';
+    cards += '<div class="st-kv st-good"><div class="st-l">抗跌/防守类占比</div><div class="st-v">' + s.defensivePct.toFixed(1) + '%</div><div class="st-sub">权重 ' + s.defensiveWeight.toFixed(1) + 'pp</div></div>';
+    cards += '<div class="st-kv"><div class="st-l">组合总金额</div><div class="st-v">' + (res.effTotal == null ? "—" : sym(m) + res.effTotal.toFixed(2)) + '</div><div class="st-sub">' + (stState.mode === "weights" ? "按目标权重" : "自定义金额合计") + '</div></div>';
+    stEls.result.innerHTML = cards;
+    // 缺失回撤数据标的显式提示
+    var missingHtml = "";
+    if (s.missing.length) {
+      var list = s.missing.map(function (x) { return "<b>" + esc(x.code) + " " + esc(x.name) + "</b>（权重 " + x.weight.toFixed(1) + "%）"; }).join("、");
+      missingHtml = '<div class="st-missing">⚠ 以下 <b>' + s.missing.length + '</b> 只标的缺失历史最大回撤数据，已<b>不计入</b>加权估算（未当作 0、未编造）：' + list + '。合计缺失权重 <b>' + s.missingWeight.toFixed(1) + '%</b>，估算仅覆盖 ' + s.coveredPct.toFixed(1) + '%。</div>';
+    }
+    stEls.result.insertAdjacentHTML("beforeend", missingHtml);
+    // 明细表
+    var isWeights = stState.mode === "weights";
+    stEls.head.innerHTML = isWeights
+      ? '<tr><th>标的</th><th>目标权重</th><th>历史最大回撤</th><th>抗跌/防守</th><th>参考金额</th></tr>'
+      : '<tr><th>标的</th><th>当前占比</th><th>历史最大回撤</th><th>抗跌/防守</th><th>当前金额</th></tr>';
+    var html = "";
+    rows.forEach(function (r, i) {
+      var dd = r.historicalMax;
+      var ddTxt = dd == null ? '<span class="rd-zero">缺失</span>' : dd.toFixed(0) + "%";
+      var isDef = dd != null && Math.abs(dd) <= D.DEFENSIVE_DRAWDOWN_LIMIT;
+      var defTxt = dd == null ? "—" : (isDef ? "是" : "否");
+      var wTxt = isWeights ? (r.weight + "%") : (s.rows[i].weight.toFixed(1) + "%");
+      var amt = isWeights ? (res.effTotal == null ? 0 : res.effTotal * r.weight / 100) : (parseFloat(stState.amounts[r.code]) || 0);
+      var amtCell = isWeights
+        ? '<td data-l="参考金额">' + (res.effTotal == null ? "—" : sym(m) + amt.toFixed(2)) + '</td>'
+        : '<td data-l="当前金额"><input class="rhold" type="number" min="0" step="any" inputmode="decimal" data-code="' + esc(r.code) + '" value="' + esc(stState.amounts[r.code] || "") + '" placeholder="0"></td>';
+      var rowCls = dd == null ? "st-miss" : (r.weight === 0 && isWeights ? "rw-zero" : "");
+      html += '<tr' + (rowCls ? ' class="' + rowCls + '"' : "") + '>' +
+        '<td class="rc-cell" data-l="标的"><span class="rc">' + esc(r.code) + '</span> <span class="rn">' + esc(r.name) + '</span></td>' +
+        '<td data-l="' + (isWeights ? "目标权重" : "当前占比") + '">' + wTxt + '</td>' +
+        '<td data-l="历史最大回撤">' + ddTxt + '</td>' +
+        '<td data-l="抗跌/防守" class="st-def-flag">' + defTxt + '</td>' + amtCell + '</tr>';
+    });
+    stEls.body.innerHTML = html;
+    stEls.foot.innerHTML = '<tr><td>合计</td><td>' + (isWeights ? "100%" : (s.totalWeight > 0 ? "100.0%" : "—")) + '</td><td colspan="3"></td></tr>';
+    saveSt();
+  }
+
+  // 事件绑定
+  dcaEls.market.addEventListener("change", function () { dcaState.market = dcaEls.market.value; renderDca(); });
+  dcaEls.tier.addEventListener("change", function () { dcaState.tier = dcaEls.tier.value; renderDca(); });
+  dcaEls.budget.addEventListener("input", function () { dcaState.budget = dcaEls.budget.value; if (dcaEls.budget.value) dcaEls.perPeriod.value = ""; renderDca(); });
+  dcaEls.periods.addEventListener("input", function () { dcaState.periods = dcaEls.periods.value; renderDca(); });
+  dcaEls.perPeriod.addEventListener("input", function () { dcaState.perPeriod = dcaEls.perPeriod.value; if (dcaEls.perPeriod.value) dcaEls.budget.value = ""; renderDca(); });
+  dcaEls.copy.addEventListener("click", copyDcaMemo);
+  dcaEls.clear.addEventListener("click", function () { dcaState = { market: "A", tier: "y", budget: "", periods: "12", perPeriod: "" }; try { localStorage.removeItem(DCA_KEY); } catch (e) { } renderDca(); });
+
+  stEls.mode.addEventListener("click", function (e) { var t = e.target.closest(".tab"); if (!t) return; stState.mode = t.dataset.mode; renderSt(); });
+  stEls.market.addEventListener("change", function () { stState.market = stEls.market.value; renderSt(); });
+  stEls.tier.addEventListener("change", function () { stState.tier = stEls.tier.value; renderSt(); });
+  stEls.total.addEventListener("input", function () { stState.total = stEls.total.value; renderSt(); });
+  stEls.body.addEventListener("input", function (e) {
+    var inp = e.target.closest("input.rhold"); if (!inp) return;
+    stState.amounts[inp.dataset.code] = inp.value; saveSt(); renderSt();
+    var refocus = stEls.body.querySelector('input[data-code="' + inp.dataset.code + '"]');
+    if (refocus) { refocus.focus(); var l = refocus.value.length; try { refocus.setSelectionRange(l, l); } catch (e2) { } }
+  });
+  stEls.clear.addEventListener("click", function () { stState = { mode: "weights", market: "A", tier: "y", total: "", amounts: {} }; try { localStorage.removeItem(ST_KEY); } catch (e) { } renderSt(); });
+
+  try { loadDca(); loadSt(); renderDca(); renderSt(); } catch (e) { console.error("dca", e); }
 })();
 </script>
 

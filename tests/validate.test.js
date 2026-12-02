@@ -204,3 +204,73 @@ test('rebalance markdown memo carries disclaimer and dated source', () => {
   assert.equal(R.buildMemo({ mode: 'build', market: 'A', tier: 'c', budget: '', meta: {}, rows }), null);
   assert.equal(R.buildMemo({ mode: 'rebalance', market: 'A', tier: 'c', holdings: {}, meta: {}, rows }), null);
 });
+
+test('dca plan allocates per-period amounts and conserves totals', () => {
+  const D = require('../dca.js');
+  // 真实 A 股保守档权重（24 只，含 0 权重）
+  const w = [16, 6, 3, 5, 13, 7, 4, 2, 3, 7, 3, 3, 2, 0, 0, 0, 0, 2, 0, 2, 4, 12, 4, 2];
+  const plan = D.planDca({ budget: 120000, periods: 12, weights: w, prices: [] });
+  assert.ok(plan);
+  assert.equal(plan.mode, 'budget');
+  assert.equal(plan.periods, 12);
+  assert.ok(Math.abs(plan.perPeriod - 10000) < 1e-9);
+  // 每期分配守恒（各期金额之和 = 每期总额）
+  assert.ok(Math.abs(plan.amounts.reduce((a, b) => a + b, 0) - plan.perPeriod) < 1e-9);
+  // 各标的累计 = 每期 × 期数（四舍五入到分）
+  plan.totals.forEach((t, i) => assert.ok(Math.abs(t - plan.amounts[i] * 12) < 0.005));
+  // 累计合计与总预算守恒
+  assert.ok(Math.abs(plan.totals.reduce((a, b) => a + b, 0) - plan.effectiveTotal) < 1e-9);
+  assert.ok(Math.abs(plan.effectiveTotal - 120000) < 0.01);
+  // 每期固定投入模式
+  const plan2 = D.planDca({ perPeriod: 10000, periods: 12, weights: w, prices: [] });
+  assert.equal(plan2.mode, 'per-period');
+  assert.ok(Math.abs(plan2.inputBudget - 120000) < 1e-9);
+  // 无效输入返回 null，不抛错
+  assert.equal(D.planDca({ budget: 0, periods: 12, weights: w }), null);
+  assert.equal(D.planDca({ budget: 100, periods: 0, weights: w }), null);
+  assert.equal(D.planDca({ budget: 100, periods: -3, weights: w }), null);
+  assert.equal(D.planDca({}), null);
+});
+
+test('dca markdown memo carries disclaimer and dated source', () => {
+  const D = require('../dca.js');
+  const rows = [
+    { code: '510300', name: '沪深300ETF', weight: 50, price: 4.159, priceAsOf: '2026-12-01', historicalMax: -46 },
+    { code: '511520', name: '政金债ETF', weight: 50, price: 119.311, priceAsOf: '2026-12-01', historicalMax: -5 }
+  ];
+  const plan = D.planDca({ budget: 120000, periods: 12, weights: [50, 50], prices: [4.159, 119.311] });
+  const memo = D.buildDcaMemo({ market: 'A', tier: 'c', plan, meta: { updated: '2026-11-27', week: 'W48' }, rows });
+  assert.ok(memo.includes('不构成自动交易建议'));
+  assert.ok(memo.includes('研究日期：2026-11-27'));
+  assert.ok(memo.includes('收盘日：2026-12-01'));
+  assert.ok(memo.includes('12 期'));
+  assert.equal(D.buildDcaMemo({ market: 'A', tier: 'c', plan: null, meta: {}, rows }), null);
+});
+
+test('stress test computes weighted drawdown, max loss and defensive share', () => {
+  const D = require('../dca.js');
+  const s = D.stressTest({ weights: [50, 50], drawdowns: [-46, -10], total: 100000, codes: ['A', 'B'], names: ['Aa', 'Bb'] });
+  assert.ok(Math.abs(s.weightedDrawdown + 28) < 1e-9);
+  assert.ok(Math.abs(s.maxLoss + 28000) < 1e-9);
+  assert.ok(Math.abs(s.defensivePct - 50) < 1e-9);
+  assert.ok(Math.abs(s.coveredPct - 100) < 1e-9);
+  assert.equal(s.missing.length, 0);
+});
+
+test('stress test flags missing drawdown without treating it as zero', () => {
+  const D = require('../dca.js');
+  const s = D.stressTest({ weights: [40, 30, 30], drawdowns: [-46, null, -10], codes: ['A', 'B', 'C'], names: ['Aa', 'Bb', 'Cc'] });
+  assert.equal(s.missing.length, 1);
+  assert.equal(s.missing[0].code, 'B');
+  assert.equal(s.missing[0].weight, 30);
+  assert.ok(Math.abs(s.coveredPct - 70) < 1e-9);
+  assert.ok(Math.abs(s.missingWeight - 30) < 1e-9);
+  // 加权回撤按覆盖部分归一：当 0 会得到 -21.4，正确为 -2140/70 ≈ -30.57
+  assert.ok(Math.abs(s.weightedDrawdown - (-2140 / 70)) < 1e-9);
+  assert.ok(Math.abs(s.defensivePct - 30) < 1e-9);
+  // 全部缺失 → 无法估算，不编造
+  const s2 = D.stressTest({ weights: [50, 50], drawdowns: [null, null], total: 100000 });
+  assert.equal(s2.weightedDrawdown, null);
+  assert.equal(s2.maxLoss, null);
+  assert.equal(s2.missing.length, 2);
+});

@@ -34,7 +34,7 @@ jobs:
       - name: Prepare public files
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
-          for file in index.html data.js validate.js drawdown.js release-policy.js market-board.js rebalance.js reports/catalog.js; do
+          for file in index.html data.js validate.js drawdown.js release-policy.js market-board.js rebalance.js dca.js reports/catalog.js; do
             install -D "$file" "_site/$file"
           done
           cp reports/????-W??.md _site/reports/
