@@ -1,5 +1,15 @@
 # HANDOFF.md — 当前交接
 
+## 2026-12-13 W50 每周估值总结（研究/收盘日 2026-12-11；含未推送的 W49）
+
+- 基线：远程 `origin/main=b721a8a`（W48）。本机（云 VM）`main` 在其上已有 W49 两提交 `8e5ff2a`（研究/行情/报告/快照）、`ae2e697`（审计基线），本次 W50 再叠加研究提交与审计提交；推送为 fast-forward，W49+W50 一起上线。VM 无 GitHub 写凭证，计划 `git bundle b721a8a..HEAD` 经中继到 Windows（gh 账号 mutong260317、代理 127.0.0.1:12450），在 Windows 不切脏工作区，直接 `git fetch <bundle>` 后 `git push origin <sha>:main`。Windows 仓库 `D:\ai\豆包\资产归类项目` 停在 `3078394` 且有 2026-11-15 中断刷新的未提交改动，禁止覆盖或在该树 checkout。
+- 行情事务：`refresh_market.py --provider akshare --apply` 把 41 产品 + 9 宽基统一刷新到 2026-12-11 收盘（同 AkShare/新浪源，无来源切换、无 >0.5% 重叠修订），同批写 `data.js`（仅 `signal.price/priceAsOf/priceSource` 等行情字段）、`drawdown.js`、`scripts/level_state.json` 与 `snapshots/prices/2026-12-13T201005.json`；研究日 `meta.updated/signal.asOf/valAsOf` 由 codemod 单独更新到 2026-12-11，未用刷价顺带改研究结论。
+- 研究改动（`.tmp/apply_w50.js` + `w50_research.json`，每资产恰好 5 处替换）：仅 cyc/val/cycleReason/asOf/valAsOf、meta/snap/summary/marketBrief.head、`pricePercentileQuality` 三个拆分跟踪值（SOXX0.6/MTUM0.6/VGT0.4）、history 追加 41 条 W50、log 追加 1 条；**权重、decision、ret、持仓、目标配置零改动**。`reports/2026-W50.md` 七段式 + 41 行脚本注入表；`archive_weekly.js` 生成 `snapshots/research/2026-W50.json` 并重建 `reports/catalog.js`。
+- 市场要点：全球风险规避、追逐久期。标普500 -3.16% 收7066、道指-3.48%、纳指100-2.17%，SOXL-11.7%/TQQQ-7.0%；美10Y 5.01→4.93%（FRED 截至12-10，30Y5.30），中国30Y 2.044→1.976% 破2%、10Y1.517%，债基价格分位89.8-100 拥挤；A股抗跌小盘占优（沪深300-0.40%、中证2000ETF+2.50%），恒生科技反弹+2.63% 但分位1.1-3.6；金790元/克。
+- 必须留痕的口径风险：① **豆粕主连周-9.19% 至2896（分位11.8）而 159985 仅+0.23%（未复权分位85.7）严重背离**，疑主力换月/份额折算/复权口径，未以基金净值与公告核实前不得据此判 ETF 低估或加仓，cyc/val 维持 29/28；② 美股 ETF 为未复权价，12 月分红/资本利得分配放大跌幅（SCHD -4.73% 含除息），以指数/复权为准；③ SOXX/MTUM/VGT/SCHG/XLK 低分位为 2026 拆分失真；④ 美股 CAPE≈40.7（asOf11-27）、恒生科技 PE≈16.4（asOf12-04）、A股行业 PE 未取得日期对齐新值，沿用并标注，未编造；FRED 12-11 当周尚未更新。
+- 检查：`node validate.js`、`node validate-cli.js`、`node validate-cli.js --publish` 均通过（41 只，A/美保守/基准/激进三档各=100，drawdown 0 error 0 warning）；Python `unittest` 43/43；`node --test tests/validate.test.js` 在审计基线提交前为 36/37（仅 upstream-research 基线日期/评分待 W50 研究 SHA），审计提交后应 37/37。
+- 外部交付限制：原指定飞书文档 `WOscddb...`、群 `oc_c215...`、open_id `ou_7812...` 均跨租户报 232010；W47 起沿用当前租户私有群 `oc_80c911125645865310f85350700d2654`、本人 `ou_153377e7f5c8725c6733029a3a18e118` 与新建文档，属未获用户明确拍板的既定绕行。线上 Pages 截图须等推送部署完成，否则只能标注“本地预览”。
+
 ## 2026-12-02 配置组合页新增「分批定投计划器 + 组合历史回撤压力测试」（纯前端，本地待提 PR）
 
 - 基线：远程 main 最新 `5568598`（已含 PR #11 的再平衡计算器 `rebalance.js`）。审查分支 `feat/dca-and-drawdown-stress-test`，未推送 main、不自动合并。

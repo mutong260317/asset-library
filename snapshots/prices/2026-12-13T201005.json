@@ -1,0 +1,418 @@
+{
+  "observedAt": "2026-12-13T12:10:05.620179+00:00",
+  "provider": "AkShare(新浪)",
+  "sourceDataSHA256": "5ef86caabb38cc2e2307a220b00fd862cf9093215d1170048cb5286441732d9f",
+  "researchAsOf": "2026-12-04",
+  "prices": [
+    {
+      "code": "511520",
+      "symbol": "511520.SH",
+      "value": 119.693,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "511090",
+      "symbol": "511090.SH",
+      "value": 123.9,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "511010",
+      "symbol": "511010.SH",
+      "value": 141.927,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "511380",
+      "symbol": "511380.SH",
+      "value": 12.028,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "510300",
+      "symbol": "510300.SH",
+      "value": 4.067,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "563360",
+      "symbol": "563360.SH",
+      "value": 1.089,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "563300",
+      "symbol": "563300.SH",
+      "value": 1.188,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "588000",
+      "symbol": "588000.SH",
+      "value": 1.427,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "159915",
+      "symbol": "159915.SZ",
+      "value": 2.338,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "513180",
+      "symbol": "513180.SH",
+      "value": 0.442,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "513770",
+      "symbol": "513770.SH",
+      "value": 0.281,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "513520",
+      "symbol": "513520.SH",
+      "value": 1.942,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "159920",
+      "symbol": "159920.SZ",
+      "value": 1.305,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "513100",
+      "symbol": "513100.SH",
+      "value": 2.055,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "513500",
+      "symbol": "513500.SH",
+      "value": 2.528,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "513850",
+      "symbol": "513850.SH",
+      "value": 1.696,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "513290",
+      "symbol": "513290.SH",
+      "value": 1.913,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "512480",
+      "symbol": "512480.SH",
+      "value": 0.807,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "159995",
+      "symbol": "159995.SZ",
+      "value": 0.877,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "512400",
+      "symbol": "512400.SH",
+      "value": 1.316,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "512800",
+      "symbol": "512800.SH",
+      "value": 0.902,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "518880",
+      "symbol": "518880.SH",
+      "value": 7.473,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "159985",
+      "symbol": "159985.SZ",
+      "value": 2.208,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "162411",
+      "symbol": "162411.SZ",
+      "value": 0.862,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "SPMO",
+      "symbol": "SPMO.US",
+      "value": 123.04,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "MTUM",
+      "symbol": "MTUM.US",
+      "value": 63.92,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "VOO",
+      "symbol": "VOO.US",
+      "value": 648.43,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "VTI",
+      "symbol": "VTI.US",
+      "value": 348.38,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "QQQM",
+      "symbol": "QQQM.US",
+      "value": 263.72,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "SCHD",
+      "symbol": "SCHD.US",
+      "value": 34.02,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "SCHG",
+      "symbol": "SCHG.US",
+      "value": 31.63,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "DIA",
+      "symbol": "DIA.US",
+      "value": 490.21,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "RSP",
+      "symbol": "RSP.US",
+      "value": 211.91,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "VTWO",
+      "symbol": "VTWO.US",
+      "value": 106.35,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "SOXX",
+      "symbol": "SOXX.US",
+      "value": 133.75,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "SMH",
+      "symbol": "SMH.US",
+      "value": 427.03,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "XLK",
+      "symbol": "XLK.US",
+      "value": 156.07,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "VGT",
+      "symbol": "VGT.US",
+      "value": 101.63,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "XLV",
+      "symbol": "XLV.US",
+      "value": 179.46,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.15
+    },
+    {
+      "code": "TQQQ",
+      "symbol": "TQQQ.US",
+      "value": 45.92,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.6
+    },
+    {
+      "code": "SOXL",
+      "symbol": "SOXL.US",
+      "value": 33.73,
+      "asOf": "2026-12-11",
+      "source": "AkShare(新浪)",
+      "basis": "unadjusted",
+      "status": "checked",
+      "dailyMoveReviewLimit": 0.6
+    }
+  ]
+}
