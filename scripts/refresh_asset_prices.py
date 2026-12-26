@@ -13,7 +13,7 @@ from longbridge_source import (configure_snapshot, fetch_longbridge, fetch_produ
                                product_symbol, rows_from_candles)
 from market_quality import checked_rows,utc_now,last_closed_session
 from refresh_store import atomic_text,refresh_lock
-from fetch_drawdown import fetch_us_akshare, load_reviewed_jumps
+from fetch_drawdown import fetch_us_akshare, load_reviewed_jumps, request_sina
 from reviewed_bars import load_reviewed_bars
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -40,7 +40,7 @@ def fetch_product_akshare(code, market):
         return fetch_us_akshare(code)
     import akshare as ak
     symbol = ("sh" if code.startswith("5") else "sz") + code
-    return _product_df_to_rows(ak.fund_etf_hist_sina(symbol=symbol))
+    return _product_df_to_rows(request_sina(ak.fund_etf_hist_sina, symbol=symbol))
 
 
 def load_split_ratios(root=ROOT):

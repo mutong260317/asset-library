@@ -104,12 +104,23 @@ test('timeline uses the latest snapshot revision and preserves archived scores',
   }
 });
 
+test('历史拆分提示只匹配本周明确标注的产品，不跨周复制最新值', () => {
+  const timeline=loadJS(path.join(root,'reports/catalog.js'),'RESEARCH_TIMELINE');
+  const warnings=week=>Array.from(timeline.find(row=>row.week===week).splitWarnings || []).sort();
+  assert.deepEqual(warnings('2026-W44'),[]);
+  for (const week of ['2026-W47','2026-W48','2026-W49','2026-W50']) {
+    assert.deepEqual(warnings(week),['MTUM','SCHG','SOXX','VGT','XLK']);
+  }
+});
+
 test('split-distorted price percentiles carry dated evidence and leave research scores separate', () => {
   const {validateAssets}=require('../validate.js');
   const A=loadJS(path.join(root,'data.js'),'ASSETS');
-  for (const code of ['SOXX','MTUM','VGT']) {
+  const current=loadJS(path.join(root,'reports/catalog.js'),'RESEARCH_TIMELINE').find(row=>row.asOf===A.meta.updated);
+  for (const code of new Set(['SOXX','MTUM','VGT',...(current?.splitWarnings || [])])) {
     const entry=A.pricePercentileQuality[code];
     assert.equal(entry.status,'split_distorted');
+    if(current?.splitWarnings?.includes(code)) assert.equal(entry.asOf,current.asOf);
     assert.ok(fs.existsSync(path.join(root,entry.evidence)));
     assert.notEqual(entry.reportedValue,A.assets.find(asset=>asset.c===code).signal.val);
   }

@@ -97,6 +97,17 @@ def fetch_a_tencent(symbol):
     return out
 
 
+def request_sina(fetch, **kwargs):
+    """只重试临时网络错误。格式、交易日和价格异常仍交给原校验拒绝。"""
+    for attempt in range(RETRIES):
+        try:
+            return fetch(**kwargs)
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+            if attempt + 1 == RETRIES:
+                raise
+            time.sleep(1.5 * (attempt + 1))
+
+
 def fetch_us_akshare(symbol):
     """AkShare 新浪美股未复权日K，返回 list[(date, open, close, high, low)]
 
@@ -104,14 +115,14 @@ def fetch_us_akshare(symbol):
     """
     import akshare as ak
     fetch = getattr(ak, "stock_us_hist_sina", None) or ak.stock_us_daily
-    return _df_to_rows(fetch(symbol=symbol, adjust=""))
+    return _df_to_rows(request_sina(fetch, symbol=symbol, adjust=""))
 
 
 def fetch_a_akshare(symbol):
     """AkShare 新浪A股指数日K，返回 list[(date, open, close, high, low)]"""
     import akshare as ak
     fetch = getattr(ak, "index_zh_daily_sina", None) or ak.stock_zh_index_daily
-    return _df_to_rows(fetch(symbol=symbol))
+    return _df_to_rows(request_sina(fetch, symbol=symbol))
 
 
 def load_reviewed_jumps(path=REVIEWED_JUMPS_FILE):
@@ -126,13 +137,17 @@ def load_reviewed_jumps(path=REVIEWED_JUMPS_FILE):
     return by_code
 
 
-def fetch_daily(symbol, market, now=None, start=None, approved_moves=None):
+def fetch_daily(symbol, market, now=None, start=None, approved_moves=None, *, required_source=None):
     candidates = ([(fetch_longbridge, "Longbridge", "qfq"),
                    (fetch_us_yahoo, "Yahoo Finance", "unadjusted"),
                    (fetch_us_akshare, "AkShare(新浪)", "unadjusted")] if market == "US" else
                   [(fetch_longbridge, "Longbridge", "index"),
                    (fetch_a_tencent, "腾讯证券", "index"),
                    (fetch_a_akshare, "AkShare(新浪)", "index")])
+    if required_source is not None:
+        candidates = [c for c in candidates if c[1] == required_source]
+        if not candidates:
+            raise ValueError(f"{symbol} unsupported baseline source: {required_source!r}")
     failures = []
     reviews = load_reviewed_bars()
     for fetcher, source, basis in candidates:
@@ -218,10 +233,14 @@ def max_hit_depth(levels):
     return max(hit) if hit else 0.0
 
 
-def analyze(code, name, market, symbol, ccy, ath_start, now=None, previous=None, accept_source_change=False):
+def analyze(code, name, market, symbol, ccy, ath_start, now=None, previous=None, accept_source_change=False, *, keep_index_source=False):
     approved_moves = load_reviewed_jumps().get(code)
-    rows, source, basis, quality = fetch_daily(symbol, market, now, ath_start,
-                                               approved_moves=approved_moves)
+    if keep_index_source and (not previous or not previous.get("source")):
+        raise ValueError(f"{code} missing baseline source")
+    rows, source, basis, quality = fetch_daily(
+        symbol, market, now, ath_start, approved_moves=approved_moves,
+        required_source=previous["source"] if keep_index_source else None,
+    )
     if previous:
         changed = previous["source"] != source or previous.get("priceBasis") not in (None, basis)
         overlap = next((r for r in rows if r[0] == previous["asOf"]), None)
@@ -306,11 +325,15 @@ def analyze(code, name, market, symbol, ccy, ath_start, now=None, previous=None,
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--longbridge-input", help="fresh read-only Longbridge export JSON; no credentials")
+    parser.add_argument("--keep-index-source", action="store_true",
+                        help="only use each index's existing source; fail if unavailable")
     parser.add_argument("--accept-source-change", action="store_true",
                         help="review source/basis revisions, reset alert baseline")
     parser.add_argument("--ack", nargs="+", metavar="EVENT_ID",
                         help="acknowledge delivered outbox events; never sends messages")
     args = parser.parse_args()
+    if args.keep_index_source and (args.longbridge_input or args.accept_source_change):
+        parser.error("--keep-index-source cannot be combined with input overrides or source changes")
     if args.longbridge_input:
         configure_snapshot(args.longbridge_input)
     root = Path(BASE)
@@ -327,7 +350,7 @@ def main():
         for target in TARGETS:
             code = target[0]
             result = analyze(*target, now=now, previous=by_code[code],
-                             accept_source_change=args.accept_source_change)
+                             accept_source_change=args.accept_source_change, keep_index_source=args.keep_index_source)
             indices.append(result)
             print(f"[OK] {code} session={result['asOf']} source={result['source']}")
         payload = {
@@ -335,7 +358,8 @@ def main():
                 "schemaVersion": 2, "asOf": now.isoformat(),
                 "generatedBy": "scripts/fetch_drawdown.py",
                 "refreshCadence": "按需运行；实际定时任务需独立核验",
-                "sources": {"US": "优先长桥；备用 Yahoo / AkShare 新浪；不补实时价",
+                "sources": {m: "沿用各宽基上期来源；不切源、不补实时价" for m in ("US", "A")}
+                if args.keep_index_source else {"US": "优先长桥；备用 Yahoo / AkShare 新浪；不补实时价",
                             "A": "优先长桥；备用腾讯 / AkShare 新浪；不补实时价"},
                 "note": "窗口最多2000交易日；不足时明确标注。历史最高价未核验则为null。仅描述回撤深度，不自动判定投资机会。"
             },
