@@ -14,7 +14,9 @@ from refresh_store import encoded, file_versions, load_payload, publish_local, r
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def refresh(root=ROOT, provider='longbridge', accept_source_change=False, apply=False):
+def refresh(root=ROOT, provider='longbridge', accept_source_change=False, apply=False, *, keep_index_source=False):
+    if keep_index_source and accept_source_change:
+        raise ValueError("Cannot lock index sources and accept source changes together")
     now = utc_now()
     stamp = now.strftime('%Y%m%dT%H%M%S%fZ')
     stage = root / '.local/candidates' / stamp
@@ -31,11 +33,13 @@ def refresh(root=ROOT, provider='longbridge', accept_source_change=False, apply=
             shutil.copyfile(root / 'scripts' / name, stage / 'scripts' / name)
     env = {**os.environ, 'ASSET_PYTHON': sys.executable, 'PYTHONIOENCODING': 'utf-8'}
     receipt = {'startedAt': now.isoformat(), 'provider': provider, 'applied': False,
-               'sourceChangeAccepted': accept_source_change}
+               'sourceChangeAccepted': accept_source_change, 'keepIndexSource': keep_index_source}
     try:
         commands = [
             [sys.executable, 'scripts/refresh_asset_prices.py', '--provider', provider, '--require-complete'],
-            [sys.executable, 'scripts/fetch_drawdown.py'] + (['--accept-source-change'] if accept_source_change else []),
+            [sys.executable, 'scripts/fetch_drawdown.py']
+            + (['--keep-index-source'] if keep_index_source else [])
+            + (['--accept-source-change'] if accept_source_change else []),
             ['node', 'validate-cli.js', '--publish'],
         ]
         for command in commands:
@@ -78,7 +82,11 @@ def refresh(root=ROOT, provider='longbridge', accept_source_change=False, apply=
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--provider', choices=('longbridge', 'akshare'), default='longbridge')
-    parser.add_argument('--accept-source-change', action='store_true')
+    source_policy = parser.add_mutually_exclusive_group()
+    source_policy.add_argument('--keep-index-source', action='store_true',
+                               help="only use each index's existing source; fail if unavailable")
+    source_policy.add_argument('--accept-source-change', action='store_true')
     parser.add_argument('--apply', action='store_true', help='apply a complete verified bundle locally')
     args = parser.parse_args()
-    refresh(provider=args.provider, accept_source_change=args.accept_source_change, apply=args.apply)
+    refresh(provider=args.provider, accept_source_change=args.accept_source_change, apply=args.apply,
+            keep_index_source=args.keep_index_source)

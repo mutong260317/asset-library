@@ -1901,10 +1901,11 @@
         '<li><i aria-hidden="true" style="--series-color:' + colors[slot] + '"></i>' + escapeText(code) + '</li>' : '').join('');
       const values = selected.filter(Boolean).map(code => {
         const value = score(snapshot, code);
-        const caution = percentileQuality(code);
+        const caution = snapshot.splitWarnings?.includes(code) ||
+          percentileQuality(code)?.asOf === snapshot.asOf;
         return '<p><b>' + escapeText(code + ' · ' + byCode.get(code).n) + '</b> · ' + labels[key] + ' ' +
           (Number.isFinite(value) ? value + ' / 100' : '暂无记录') +
-          (key === 1 && caution?.asOf === snapshot.asOf ? ' ' + percentileWarning() : '') + '</p>';
+          (key === 1 && caution && Number.isFinite(value) ? ' ' + percentileWarning() : '') + '</p>';
       });
       readout.innerHTML = '<p><b>' + escapeText(snapshot.asOf + ' · ' + snapshot.week) + '</b> · ' +
         (snapshot.file ? '完整快照 ' + escapeText(snapshot.file) : '研究调整记录') + '</p>' +

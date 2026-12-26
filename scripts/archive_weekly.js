@@ -14,6 +14,20 @@ function indexReports(root=path.resolve(__dirname,'..')){
   return reports;
 }
 
+// 旧快照没有归档单独的质量字段，只采信同周周报表格里逐产品的明确标记。
+// 不从当期数据推断其他周，也不把讨论段落中的拆股事件自动当作失真。
+function splitWarnings(root, week, assets) {
+  const report=path.join(root,'reports',week+'.md');
+  if(!fs.existsSync(report)) return [];
+  const marked=new Set();
+  for(const line of fs.readFileSync(report,'utf8').split(/\r?\n/)) {
+    if(!line.startsWith('|')) continue;
+    const [,code,,,,percentile]=line.split('|').map(cell=>cell.trim());
+    if(/^\d+(?:\.\d+)?%?\s*[（(]拆[分股]失真[）)]$/.test(percentile)) marked.add(code);
+  }
+  return assets.map(a=>a.c).filter(code=>marked.has(code));
+}
+
 function timelineSnapshots(root) {
   const dir=path.join(root,'snapshots','research');
   const weeks=new Map();
@@ -30,7 +44,9 @@ function timelineSnapshots(root) {
         !/^\d{4}-\d{2}-\d{2}$/.test(snapshot.researchAsOf)||!Array.isArray(snapshot.assets)) {
       throw Error('Invalid timeline research snapshot: '+file);
     }
-    return {week,asOf:snapshot.researchAsOf,file,assets:Object.fromEntries(snapshot.assets.map(asset=>{
+    const warnings=splitWarnings(root,week,snapshot.assets);
+    return {week,asOf:snapshot.researchAsOf,file,...(warnings.length ? {splitWarnings:warnings} : {}),
+      assets:Object.fromEntries(snapshot.assets.map(asset=>{
       const {cyc,val}=asset.signal;
       if(![cyc,val].every(v=>Number.isFinite(v)&&v>=0&&v<=100)) throw Error('Invalid score: '+file+' '+asset.c);
       return [asset.c,[cyc,val]];

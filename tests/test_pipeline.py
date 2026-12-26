@@ -77,6 +77,52 @@ class CalendarChecks(unittest.TestCase):
             r,s,_,_=fetch.fetch_daily('QQQ','US',NOW)
             self.assertEqual(s,'AkShare(新浪)');self.assertEqual(r[-1][0],'2026-10-29')
         self.assertFalse(hasattr(fetch,'fetch_us_tencent_latest'))
+    def test_locked_source_skips_other_providers_and_still_checks_freshness(self):
+        with patch.object(fetch, 'fetch_longbridge') as lb_api, patch.object(fetch, 'fetch_us_yahoo') as yahoo, \
+             patch.object(fetch, 'fetch_us_akshare', side_effect=[bars(), bars()[:-1]]) as sina:
+            rows, source, basis, _ = fetch.fetch_daily('QQQ', 'US', NOW, required_source='AkShare(新浪)')
+            self.assertEqual((source, basis, rows[-1][0]), ('AkShare(新浪)', 'unadjusted', '2026-10-29'))
+            with self.assertRaisesRegex(ValueError, 'stale data'):
+                fetch.fetch_daily('QQQ', 'US', NOW, required_source='AkShare(新浪)')
+            lb_api.assert_not_called()
+            yahoo.assert_not_called()
+            self.assertEqual(sina.call_count, 2)
+
+    def test_locked_source_fails_closed_without_baseline_or_on_revision(self):
+        with self.assertRaisesRegex(ValueError, 'missing baseline'):
+            fetch.analyze(*fetch.TARGETS[0], now=NOW, keep_index_source=True)
+        with self.assertRaisesRegex(ValueError, 'unsupported baseline'):
+            fetch.fetch_daily('QQQ', 'US', NOW, required_source='unknown')
+        with patch.object(fetch, 'fetch_longbridge', return_value=bars()), self.assertRaisesRegex(ValueError, 'revision'):
+            fetch.analyze(*fetch.TARGETS[0], now=NOW, previous=record(), keep_index_source=True)
+
+    def test_locked_china_index_does_not_switch_on_failure(self):
+        with patch.object(fetch, 'fetch_longbridge') as lb_api, patch.object(fetch, 'fetch_a_akshare') as sina, \
+             patch.object(fetch, 'fetch_a_tencent', side_effect=ValueError('offline')) as tencent:
+            with self.assertRaisesRegex(ValueError, 'offline'):
+                fetch.analyze(*fetch.TARGETS[4], now=NOW, previous=record(source='腾讯证券'), keep_index_source=True)
+            tencent.assert_called_once_with('sh000001')
+            lb_api.assert_not_called()
+            sina.assert_not_called()
+
+    def test_sina_retries_only_network_errors_and_stops_at_limit(self):
+        from unittest.mock import Mock
+        with patch.object(fetch.time, 'sleep') as sleep:
+            data = object()
+            transient = Mock(side_effect=[fetch.requests.exceptions.Timeout(), data])
+            self.assertIs(fetch.request_sina(transient, symbol='IWM'), data)
+            self.assertEqual(transient.call_count, 2)
+            transient.assert_called_with(symbol='IWM')
+            offline = Mock(side_effect=fetch.requests.exceptions.ConnectionError())
+            with self.assertRaises(fetch.requests.exceptions.ConnectionError):
+                fetch.request_sina(offline)
+            self.assertEqual(offline.call_count, fetch.RETRIES)
+            self.assertEqual(sleep.call_count, fetch.RETRIES)
+            malformed = Mock(side_effect=ValueError('bad response'))
+            with self.assertRaisesRegex(ValueError, 'bad response'):
+                fetch.request_sina(malformed)
+            malformed.assert_called_once()
+
     def test_switch_requires_review(self):
         rows,evidence=q.checked_rows(bars(),'US',NOW)
         with patch.object(fetch,'fetch_daily',return_value=(rows,'new','qfq',evidence)),self.assertRaises(ValueError):

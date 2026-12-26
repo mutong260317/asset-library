@@ -143,7 +143,13 @@ def run():
                 assert page.locator('tbody tr[data-c="SOXX"]').count()==1
                 assert page.locator('#tbody .percentile-warning').is_visible()
                 page.locator('tbody tr[data-c="SOXX"]').click()
-                assert '未复权价格分位 0.4%' in page.locator('#detail').inner_text()
+                quality = page.evaluate('window.ASSETS.pricePercentileQuality.SOXX')
+                assert quality['status'] == 'split_distorted' and quality['basis'] == 'unadjusted'
+                assert isinstance(quality['reportedValue'], (int, float)) and 0 <= quality['reportedValue'] <= 100
+                detail = page.locator('#detail').inner_text()
+                assert f"{quality['asOf']} 的 {quality['years']} 年未复权价格分位 {quality['reportedValue']}%" in detail
+                assert page.locator('#detail .analytics-readout a').get_attribute('href') == './' + quality['evidence']
+                assert (ROOT / quality['evidence']).is_file()
                 assert '拆股失真·勿作低估解读' in page.locator('#detail').inner_text()
                 page.keyboard.press('Escape')
                 page.locator('#q').fill('')
@@ -202,7 +208,10 @@ def run():
                 page.locator('#timelineWeek').select_option(label='2026-11-27 · 2026-W48')
                 page.locator('#timelineMetric').select_option('1')
                 assert 'SOXX' in page.locator('#timelineReadout').inner_text()
-                assert page.locator('#timelineReadout .percentile-warning').count()>=1
+                assert page.locator('#timelineReadout p').filter(has_text='SOXX').locator('.percentile-warning').count()==1
+                page.locator('#timelineMetric').select_option('0')
+                assert page.locator('#timelineReadout .percentile-warning').count()==0
+                page.locator('#timelineMetric').select_option('1')
                 page.locator('#researchTimeline').screenshot(path=str(OUT/f'timeline-{width}.png'))
                 reports=sorted((p.stem for p in (ROOT/'reports').glob('*.md') if re.fullmatch(r'\d{4}-W\d{2}',p.stem)),reverse=True)
                 assert page.locator('#reportCatalog a').count() == len(reports)

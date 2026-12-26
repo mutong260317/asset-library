@@ -121,6 +121,9 @@ python scripts/live_market.py --port 8765
 python scripts/refresh_market.py                          # 仅生成完整候选包
 python scripts/refresh_market.py --apply                  # 通过严格校验后同批更新本地数据/状态
 python scripts/refresh_market.py --provider akshare --apply
+# --provider 只选择产品源。以下命令另将每个宽基锁定至上期来源，断源或校验失败就保留原包。
+# 不与 --accept-source-change 同用，锁源后仍检查复权口径与重叠日修订。
+python scripts/refresh_market.py --provider akshare --keep-index-source --apply
 python scripts/send_feishu.py weekly                     # 周报摘要预览
 python scripts/send_feishu.py weekly --send               # 显式发送
 python scripts/send_feishu.py drawdown                    # 当前收盘档位提醒预览
