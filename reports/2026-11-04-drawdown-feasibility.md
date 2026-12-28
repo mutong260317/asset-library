@@ -81,7 +81,7 @@
 - **实际落地**：`market_quality.py`（日历边界跳过 + approved_moves 纯函数放行 + approvedJumps 留痕）、
   新增 `reviewed_jumps.json`（4 条真实交易日）、`fetch_drawdown.py`（加载清单并按 code 透传）、
   `test_pipeline.py` 新增 6 个测试。真实 fetch_daily 9/9 通过；Python 28 / Node 23 测试全绿。
-- **Longbridge 状态修正**：`shutil.which("longbridge")` 现返回 `d:\ai\trae\trae\.trae\bin\longbridge.EXE`
+- **Longbridge 状态修正**：`shutil.which("longbridge")` 现返回 `<本地路径，已脱敏>`
   （Trae 自带占位可执行文件），但调用返回的 candle 缺 `timestamp` 字段、无法完成有效读取，真实登录态 CLI 链路仍待打通。
 - 以上改动仅在本地分支 `doubao/drawdown-jump-review-20261104`，未提交推送；合并/部署需用户授权。
 

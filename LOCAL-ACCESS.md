@@ -20,7 +20,7 @@
 
 ## 三、重启后检查 / 重新登录的命令
 
-在 PowerShell 中操作。git 若不在 PATH，用完整路径 `& "C:\Program Files\Git\cmd\git.exe"`。
+在 PowerShell 中操作。git 若不在 PATH，用完整路径 `& "<本地路径，已脱敏>"`。
 
 1. 先确认登录状态（通常会显示已登录）：
    ```powershell
@@ -39,10 +39,10 @@
 
 ## 四、本机环境位置（备查）
 
-- 豆包原工作目录：`D:\ai\豆包\资产归类项目`；Codex 当前副本：`E:\codex\投资\asset-library`。操作前核对当前副本与远程 HEAD。
-- git 完整路径：`C:\Program Files\Git\cmd\git.exe`
+- 豆包原工作目录：`<本地路径，已脱敏>`；Codex 当前副本：`<本地路径，已脱敏>`。操作前核对当前副本与远程 HEAD。
+- git 完整路径：`<本地路径，已脱敏>`
 - Python 虚拟环境：`.venv\Scripts\python.exe`（也可用环境变量 `ASSET_PYTHON` 指定解释器）
 - 发布前检查：`node validate-cli.js --site-release`（快照站点）；严格行情闸门 `--publish`
 - 长桥 CLI：使用 `longbridge serve` 的官方原始响应获取行情时间，`--format json` 展示格式不保证包含原始 timestamp。2026-11-05 已读取 41 产品日线；连接可用性需当次复测，失败时保留旧数据。重新登录入口为 `longbridge auth login`。
-- 本机行情入口：`.venv\Scripts\python.exe scripts/live_market.py`，打开 http://127.0.0.1:8765/#market 。
+- 本机行情入口：`.venv\Scripts\python.exe scripts/live_market.py`，打开 http://127.0.0.1:<本地端口>/#market 。
 - 飞书配置与回执保存在忽略的 `.local/`，不上传仓库。研究周报预览用 `scripts/send_feishu.py weekly`，加 `--send` 才实际发送。
