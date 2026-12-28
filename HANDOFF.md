@@ -9,14 +9,14 @@
 
 ## 2026-12-13 W50 每周估值总结（研究/收盘日 2026-12-11；含未推送的 W49）
 
-- 基线：远程 `origin/main=b721a8a`（W48）。本机（云 VM）`main` 在其上已有 W49 两提交 `8e5ff2a`（研究/行情/报告/快照）、`ae2e697`（审计基线），本次 W50 再叠加研究提交与审计提交；推送为 fast-forward，W49+W50 一起上线。VM 无 GitHub 写凭证，计划 `git bundle b721a8a..HEAD` 经中继到 Windows（gh 账号 mutong260317、代理 127.0.0.1:12450），在 Windows 不切脏工作区，直接 `git fetch <bundle>` 后 `git push origin <sha>:main`。Windows 仓库 `D:\ai\豆包\资产归类项目` 停在 `3078394` 且有 2026-11-15 中断刷新的未提交改动，禁止覆盖或在该树 checkout。
+- 基线：远程 `origin/main=b721a8a`（W48）。本机（云 VM）`main` 在其上已有 W49 两提交 `8e5ff2a`（研究/行情/报告/快照）、`ae2e697`（审计基线），本次 W50 再叠加研究提交与审计提交；推送为 fast-forward，W49+W50 一起上线。VM 无 GitHub 写凭证，计划 `git bundle b721a8a..HEAD` 经中继到 Windows（gh 账号 mutong260317、代理 127.0.0.1:<本地端口>），在 Windows 不切脏工作区，直接 `git fetch <bundle>` 后 `git push origin <sha>:main`。Windows 仓库 `<本地路径，已脱敏>` 停在 `3078394` 且有 2026-11-15 中断刷新的未提交改动，禁止覆盖或在该树 checkout。
 - 行情事务：`refresh_market.py --provider akshare --apply` 把 41 产品 + 9 宽基统一刷新到 2026-12-11 收盘（同 AkShare/新浪源，无来源切换、无 >0.5% 重叠修订），同批写 `data.js`（仅 `signal.price/priceAsOf/priceSource` 等行情字段）、`drawdown.js`、`scripts/level_state.json` 与 `snapshots/prices/2026-12-13T201005.json`；研究日 `meta.updated/signal.asOf/valAsOf` 由 codemod 单独更新到 2026-12-11，未用刷价顺带改研究结论。
 - 研究改动（`.tmp/apply_w50.js` + `w50_research.json`，每资产恰好 5 处替换）：仅 cyc/val/cycleReason/asOf/valAsOf、meta/snap/summary/marketBrief.head、`pricePercentileQuality` 三个拆分跟踪值（SOXX0.6/MTUM0.6/VGT0.4）、history 追加 41 条 W50、log 追加 1 条；**权重、decision、ret、持仓、目标配置零改动**。`reports/2026-W50.md` 七段式 + 41 行脚本注入表；`archive_weekly.js` 生成 `snapshots/research/2026-W50.json` 并重建 `reports/catalog.js`。
 - 市场要点：全球风险规避、追逐久期。标普500 -3.16% 收7066、道指-3.48%、纳指100-2.17%，SOXL-11.7%/TQQQ-7.0%；美10Y 5.01→4.93%（FRED 截至12-10，30Y5.30），中国30Y 2.044→1.976% 破2%、10Y1.517%，债基价格分位89.8-100 拥挤；A股抗跌小盘占优（沪深300-0.40%、中证2000ETF+2.50%），恒生科技反弹+2.63% 但分位1.1-3.6；金790元/克。
 - 必须留痕的口径风险：① **豆粕主连周-9.19% 至2896（分位11.8）而 159985 仅+0.23%（未复权分位85.7）严重背离**，疑主力换月/份额折算/复权口径，未以基金净值与公告核实前不得据此判 ETF 低估或加仓，cyc/val 维持 29/28；② 美股 ETF 为未复权价，12 月分红/资本利得分配放大跌幅（SCHD -4.73% 含除息），以指数/复权为准；③ SOXX/MTUM/VGT/SCHG/XLK 低分位为 2026 拆分失真；④ 美股 CAPE≈40.7（asOf11-27）、恒生科技 PE≈16.4（asOf12-04）、A股行业 PE 未取得日期对齐新值，沿用并标注，未编造；FRED 12-11 当周尚未更新。
 - 检查：`node validate.js`、`node validate-cli.js`、`node validate-cli.js --publish` 均通过（41 只，A/美保守/基准/激进三档各=100，drawdown 0 error 0 warning）；Python `unittest` 43/43；`node --test tests/validate.test.js` 在审计基线提交前为 36/37（仅 upstream-research 基线日期/评分待 W50 研究 SHA），审计提交后应 37/37。
-- 外部交付限制：原指定飞书文档 `WOscddb...`、群 `oc_c215...`、open_id `ou_7812...` 均跨租户报 232010；W47 起沿用当前租户私有群 `oc_80c911125645865310f85350700d2654`、本人 `ou_153377e7f5c8725c6733029a3a18e118` 与新建文档，属未获用户明确拍板的既定绕行。线上 Pages 截图须等推送部署完成，否则只能标注“本地预览”。
-- **交付结果（2026-12-13 20:30 补）**：① 推送完成——Windows gh 通道 fast-forward `b721a8a..3ddc434`（W49+W50 共四提交），Pages run `49108953555` 的 validate/deploy 均 success，线上 `data.js` 回读为 W50（`meta.updated=2026-12-11`、`week=W50`）；`node --test tests/validate.test.js` 37/37，`validate.js`/`validate-cli.js --publish` 通过。② 飞书 W50 文档（当前租户新建）：https://my.feishu.cn/docx/XOpJdzVl6oocb8x0QkWcNvrwnQe 。③ 群 `oc_80c911125645865310f85350700d2654` 三条回执：markdown `om_x100b7edcb57624a4b07fefbeeceeb10`、页面截图 `om_x100b7edcb2a6d0b0b09a229b07e2812`、周报文件 `om_x100b7edcb24a24a0c38c626d503db37`；私聊 `ou_153377e7f5c8725c6733029a3a18e118` 回执 `om_x100b7edcb21628a8df05d033ccf657d`。截图取线上 `#archive`（历史档案：W50 周期评分、`2026-W50.json` 快照与周报索引均正确），未用首屏。
+- 外部交付限制：原指定飞书文档 `WOscddb...`、群 `<飞书群ID，已脱敏>...`、open_id `<open_id，已脱敏>...` 均跨租户报 232010；W47 起沿用当前租户私有群 `<飞书群ID，已脱敏>`、本人 `<open_id，已脱敏>` 与新建文档，属未获用户明确拍板的既定绕行。线上 Pages 截图须等推送部署完成，否则只能标注“本地预览”。
+- **交付结果（2026-12-13 20:30 补）**：① 推送完成——Windows gh 通道 fast-forward `b721a8a..3ddc434`（W49+W50 共四提交），Pages run `49108953555` 的 validate/deploy 均 success，线上 `data.js` 回读为 W50（`meta.updated=2026-12-11`、`week=W50`）；`node --test tests/validate.test.js` 37/37，`validate.js`/`validate-cli.js --publish` 通过。② 飞书 W50 文档（当前租户新建）：<飞书链接，已脱敏> 。③ 群 `<飞书群ID，已脱敏>` 三条回执：markdown `<message_id，已脱敏>`、页面截图 `<message_id，已脱敏>`、周报文件 `<message_id，已脱敏>`；私聊 `<open_id，已脱敏>` 回执 `<message_id，已脱敏>`。截图取线上 `#archive`（历史档案：W50 周期评分、`2026-W50.json` 快照与周报索引均正确），未用首屏。
 - **遗留产品问题（本轮只记录、未擅改）**：`marketBrief` 每周仅更新 `asOf/reviewedAt/headline`，而 `sections/prices/priceMethod/linkageMethod` 仍是截至 2026-11-13 的 60 日联动样本（W48/W49/W50 相同）；`index.html` 原有“历史解读”前缀守卫（任一资产 `priceAsOf > brief.asOf` 时显示）因 codemod 把 `brief.asOf` 同步到研究/收盘日而被抑制，首屏“近5日 SPY +2.60%、10月 CPI”等旧文案易被误读为 W50 行情。另资产总表“基本信息/判断”列多为 2026 年 9-10 月编辑文案（如 510300“9月…4358”），周度 codemod 只更新 `cyc/val/cycleReason`，不重写该列。建议后续：给深度联动样本独立 `sampleAsOf` 并恢复显式样本期标识，或单独跑长桥联动管线按周重算；“判断”列是否随周报重写需用户拍板。本轮不混源、不补造 CPI/持仓/相关系数。
 
 ## 2026-12-02 配置组合页新增「分批定投计划器 + 组合历史回撤压力测试」（纯前端，本地待提 PR）
@@ -79,7 +79,7 @@
 - 客观数据要点：本周是 W47 去杠杆后的同步强 risk-on 反弹，弹性越大反弹越猛——标普 7297.49（周 +5.60%）、纳指100 +6.78%、SMH +10.0%、SOXX +8.65%、TQQQ +18.57%、SOXL +19.43%；A 股成长领涨（科创50 +11.31%、创业板 +10.81%、中证2000 +8.6%），银行 -1.4%、长债小幅回落。美债收益率随风险偏好修复小幅回升（10年 4.92→4.94%、2年 4.63→4.69%、30年 5.31→5.33%），再次印证 W47 利率下行是 risk-off 结果而非宽松确认；上海金 764.55→784（周 +2.54%）超跌反弹。关键判断：标普 CAPE 由 35.7 回到 40.7（约为历史均值 17.8 的 229%），美股宽基 5 年价格分位仍 88–97，反弹后更不便宜、不追高；SOXX/MTUM/VGT 的 0.4/1.2 分位为拆分失真、A股半导体为低价格高估值（PE78–87），均不可误读为低估。
 - 测试基线修复：研究提交后重新生成 `reports/audits/upstream-research.json`（researchAsOf=2026-11-27、41 资产、decision/ret 不变、upstream=2601abc）。本地全绿：node validate.js、validate-cli.js（三档各 100、0 errors/0 warnings）、node --test 27/27、python unittest 37/37。
 - 交付：`reports/2026-W48.md` 七部分周报；提交 `2601abc`（研究）+ `9f63d09`（审计基线）。
-- 飞书身份：当前 lark-cli 运行身份为「Hugo 龚」（open_id `ou_153377…`、tenant `1a3e14f4`）。原任务指定的文档《资产配置方案 v2》、群「资产配置推送」、旧 open_id 对该身份仍不可达（W47 已实测），沿用 W47 绕行：新建当前账号文档 + 向私有群「牧童说, 龚皓轩」`oc_80c911…` 推三类 + 向本人当前 open_id 私聊。若需写回原文档/原群，需先把资源共享给当前账号。
+- 飞书身份：当前 lark-cli 运行身份为「Hugo 龚」（open_id `<open_id，已脱敏>…`、tenant `<已脱敏>`）。原任务指定的文档《资产配置方案 v2》、群「资产配置推送」、旧 open_id 对该身份仍不可达（W47 已实测），沿用 W47 绕行：新建当前账号文档 + 向私有群「牧童说, 龚皓轩」`<飞书群ID，已脱敏>…` 推三类 + 向本人当前 open_id 私聊。若需写回原文档/原群，需先把资源共享给当前账号。
 
 ## 2026-11-22 W47 估值研究更新（至研究日 2026-11-20，已同步并部署；飞书外发受阻）
 
@@ -88,7 +88,7 @@
 - 客观数据要点：本周是集中在最后两个交易日（11-19/11-20）的全球 risk-off/去杠杆——标普 6910.39（周 -8.61%）、纳指100 -10.43%、SMH -17.81%、SOXX -17.35%、TQQQ -28.57%、SOXL -47.05%；美债收益率不升反降（10年 5.15→4.92%、2年 4.88→4.63%、30年 5.47→5.31%），系避险/降息预期而非宽松确认；上海金 837.55→764.55（周 -8.72%）与股票同跌，疑流动性/保证金抛售；A股相对抗跌（沪深300 -1.59%、银行 +3.23%），绝对估值低（沪深300 PE12.74/PB1.33、A500 PE15.57、银行 PE7.70/股息4.49%）。关键判断：美股宽基 5 年价格分位仍 82–90，暴跌释放部分估值但未到便宜；SOXX/MTUM/VGT 的 0.1 分位为拆分失真、A股半导体为低价格高估值（PE84–95），均不可误读为低估。
 - 测试基线修复：研究更新后重新生成 `reports/audits/upstream-research.json`（researchAsOf=2026-11-20、41 资产、decision/ret 不变、upstream=d7ee3ca）。本地全绿：node validate.js、validate-cli.js（三档各 100、0 errors/0 warnings）、node --test 27/27、python unittest 37/37。
 - 交付：`reports/2026-W47.md` 七部分周报；提交 `d7ee3ca`（研究）+ `bf0eb32`（审计基线），均已 push 到 origin/main，Pages 工作流 `45021634906` 成功，线上已显示 W47（研究日 2026-11-20）。
-- **飞书外发已完成（2026-11-22，用户重新绑定豆包账号后）**：当前运行身份为「Hugo 龚」（open_id `ou_153377…`、tenant `1a3e14f4`）。原任务指定的文档/群/旧 open_id 对该身份仍不可达（原文档 3380004/1770032 未共享、原群 230002 非成员、旧 open_id 99992361 随 app 隔离），故改用当前账号可访问的资源：① 新建飞书文档 `DLvtde6cFoMrqpx3KOwcIbCVnTe`（https://my.feishu.cn/docx/DLvtde6cFoMrqpx3KOwcIbCVnTe，markdown 导入 W47 全文）；② 向私有群「牧童说, 龚皓轩」`oc_80c911…`（成员仅本人两个账号 + 一个 bot）推送三条——markdown 总结、线上页面截图（Edge headless 1440 宽，`.tmp/shots/w47-live-full.png`）、周报 md 文件；③ 向本人当前 open_id 私聊精简通知。各条均以回执 message_id 确认。若后续仍需写入原《资产配置方案 v2》或原群，需先把该文档/群共享给当前账号。
+- **飞书外发已完成（2026-11-22，用户重新绑定豆包账号后）**：当前运行身份为「Hugo 龚」（open_id `<open_id，已脱敏>…`、tenant `<已脱敏>`）。原任务指定的文档/群/旧 open_id 对该身份仍不可达（原文档 3380004/1770032 未共享、原群 230002 非成员、旧 open_id 99992361 随 app 隔离），故改用当前账号可访问的资源：① 新建飞书文档 `<文档ID，已脱敏>`（<飞书链接，已脱敏> 导入 W47 全文）；② 向私有群「牧童说, 龚皓轩」`<飞书群ID，已脱敏>…`（成员仅本人两个账号 + 一个 bot）推送三条——markdown 总结、线上页面截图（Edge headless 1440 宽，`.tmp/shots/w47-live-full.png`）、周报 md 文件；③ 向本人当前 open_id 私聊精简通知。各条均以回执 message_id 确认。若后续仍需写入原《资产配置方案 v2》或原群，需先把该文档/群共享给当前账号。
 
 ## 2026-11-21 W47 行情刷新（至 2026-11-20 收盘）
 
@@ -181,13 +181,13 @@
 
 ## 2026-11-06 Codex 整站验收（本地待交付）
 
-- 当前工作目录为 E:\codex\投资\asset-library，分支 codex/data-visibility-20261104。已合并并保留远程 c54d720 的行情修复；以下新增优化仅在本地，未推送或部署。下方旧记录按各自日期理解。
+- 当前工作目录为 <本地路径，已脱敏> codex/data-visibility-20261104。已合并并保留远程 c54d720 的行情修复；以下新增优化仅在本地，未推送或部署。下方旧记录按各自日期理解。
 - 六页逐项验收，修复错误权重仍展示、观察标的 HTML 注入、总览档案不可见、历史箭头反向、硬编码溢价及科技穿透乘数等问题。补键盘操作、原生档案弹窗、市场覆盖日期、可读手机行情布局和真实周报索引。
 - 长桥改用 serve 原始协议，恢复时间戳和批量日线；全球线路连接错误时可切官方国内线路。2026-11-06 实测 41/41 报价、手机页面与再次获取均通过。公网静态网站继续展示收盘快照，盘中行情使用可选本机回环预览入口。
 - refresh_market.py 可先生成隔离候选，严格要求 41 产品和 9 宽基全部通过，使用 --apply 才同批更新本地。失败保留原数据。产品、回撤及状态使用同一可恢复事务；来源变更需要显式复核。
 - 2026-11-06 完整候选已应用到本地：41 产品全 checked，A 股收盘日 11-06、美股 11-05；9 宽基对应相同已完成交易日，--publish 与 --site-release 均通过。研究日期仍为 10-30。20261106T134425797242Z 候选记录保存了来源复核、生成、严格验证和本地应用证据。
 - 新增 reviewed_splits.json，依据 SEC 公告记录 MTUM 2026-11-05 4:1、SOXX 同日 3:1。仅规范化相邻日异常检查，原始未复权价格不变；清单外异常仍隔离。候选明细与发布日志保存在 .local/candidates/。
-- send_feishu.py 提供周报摘要、档位提醒预览和 --send。已复用用户确认的现有机器人向“资产配置推送”群发送一次测试，并回读验证正文、群及应用身份。message_id 为 om_x100b61fd57f854a4b0896db82c31590。配置、UUID、意图与回执只在 .local/，不入库。
+- send_feishu.py 提供周报摘要、档位提醒预览和 --send。已复用用户确认的现有机器人向“资产配置推送”群发送一次测试，并回读验证正文、群及应用身份。message_id 为 <message_id，已脱敏>。配置、UUID、意图与回执只在 .local/，不入库。
 - 验证包含 Python 36、Node 25 项测试，Edge 1440/768/390 三种宽度六页操作，以及缺数据、错误权重、公开模式、草稿注入等场景。完整审查、评分及限制见 reports/audits/PRODUCT-REVIEW.md。
 - 研究结论、权重与持仓保留。提醒开关仍关闭，外部定时任务未修改。公网盘中行情、定时发布、七项配置冲突及 Safari/Firefox 实机验收尚待完成。
 
@@ -218,14 +218,14 @@
 - 数据源顺序：维持长桥→Yahoo→AkShare 不变（修正评估报告初稿“美股优先 Yahoo”的提法）；本机长桥不可用时 fallback 自动选 Yahoo（4 美股全 PASS），保持长桥优先符合 AGENTS。
 - 端到端：真实 fetch_daily 9/9 通过（美股走 Yahoo、A股走腾讯，创业板/科创50 带 approved 放行）。
 - 检查结果：Python 28 测试、Node 23 测试全通过；validate.js、validate-cli、--site-release 均 exit 0；--publish 仍 exit 1（59 errors，旧快照非最近收盘日，正确 fail-closed）。
-- 本机 PATH 存在 Trae 自带 `longbridge.EXE`（d:\ai\trae\...），调用返回无效 candle（缺 timestamp），非可用登录态，真实 CLI 链路仍需单独打通。
+- 本机 PATH 存在 Trae 自带 `longbridge.EXE`（<本地路径，已脱敏> candle（缺 timestamp），非可用登录态，真实 CLI 链路仍需单独打通。
 - 交付：用户授权后已推送分支、创建并 squash 合并 PR #2（https://github.com/mutong260317/asset-library/pull/2）；远程 main 新 HEAD `a2ae34b`，GitHub Pages 已自动重建并回读确认（HTTP 200，data.js/drawdown.js 正常）。本地 main 已同步。
 - 重启登录入口与网址已固化到 `LOCAL-ACCESS.md`，重启后按该文件确认，无需再问 AI。
 
 ## 版本与交付状态
 - 首次远程基线：3c3dd4ac8f4f2b5787d685cd063a2e3c0e1b300d。结束前发现远程更新到 c6fac5040f9498bcaabdfcf21de756057a8bcee4，已读取并合入其 data.js 和 reports/2026-W44.md；完整保留新的 W44 研究、权重与判断。
 - 固定审查基线：685c8a9128b7341e0e85ec34d2a648fef4647d88。后续 W41 比较/日志、措辞修正已合入；其组合代码 XLK/VGT 规范化为可报价 XLK，原字符串保留为 aliases，VGT 单独资产与权重不变。
-- 本地工作分支：reliability-review，目录 E:\codex\投资\asset-library。实际本地 HEAD 用 git log -1 核对，不在本文件里循环写自身提交号。
+- 本地工作分支：reliability-review，目录 <本地路径，已脱敏> HEAD 用 git log -1 核对，不在本文件里循环写自身提交号。
 - 交付分支：`codex/reliability-review-20261101`，本文件、源码、测试与审查证据同批交付到 GitHub。用户现已授权合并并部署快照站点，部署结果在 PR #1 记录；定时任务未修改、外部提醒未发送。
 - 直接 git fetch 连接重置后，通过 GitHub 回读 18 个 blob 和提交元数据，逐个校验 blob SHA，并重建出完全一致的远程 commit 685c8a9 与 tree fd4cb785d35e16d2ca3d97c2104c9c33c315952d。本地分支现在实际以该远程提交为父基线（浅历史），不再是独立根提交；工作改动完整保留。
 

@@ -46,7 +46,7 @@
 - 浏览器故障场景覆盖数据缺失、校验器缺失、错误权重、缺价、日期混合、存储型注入，以及公开站点仅使用收盘快照。
 - 真实长桥链路曾读取 41/41 产品报价及正式日线。最新当次结果见本机 test-results/live-market-real.json 与 .local/candidates/ 内 receipt.json、verification.log。
 - 2026-11-06 的最终完整包已应用到本地。41 产品和 9 宽基通过严格校验，A 股 11-06、美股 11-05；研究日期仍为 10-30。拆分处理前的失败候选与处理后的成功候选均保留，能够复核失败拦截行为。
-- 飞书测试已真实发送，并通过 GET 回读确认群、应用身份和正文。message_id 为 om_x100b61fd57f854a4b0896db82c31590。接收群 ID 和配置不写入公开仓库。
+- 飞书测试已真实发送，并通过 GET 回读确认群、应用身份和正文。message_id 为 <message_id，已脱敏>。接收群 ID 和配置不写入公开仓库。
 - 本机源文件约 220 KB，保持静态 HTML/JS，无新增前端依赖。变更文件按本机凭证原文扫描，未发现凭证匹配。.local/ 配置、回执和候选包均被忽略。
 - 当前无项目构建器、类型检查或 Lint 配置。执行 Node 脚本语法检查、现有验证器、Python 单测和真实浏览器测试，不将缺少的工具记为通过。
 
@@ -72,6 +72,6 @@
 
 - https://open.longbridge.com/docs/cli/serve
 - https://open.longbridge.com/docs/quote/pull/quote
-- https://open.feishu.cn/document/server-docs/im-v1/message/create
+- <飞书链接，已脱敏>
 - https://www.sec.gov/Archives/edgar/data/1100663/000119312526414100/R2.htm
 - https://www.sec.gov/Archives/edgar/data/1100663/000119312526430480/d156277d497.htm
